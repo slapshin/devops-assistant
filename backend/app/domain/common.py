@@ -188,7 +188,7 @@ class SignalFamily(StrEnum):
     """Reverse-proxy connections and upstream health (nginx, Angie, Caddy, Traefik)."""
     DATABASE = "database"
     """Database server health and workload (PostgreSQL via postgres_exporter, MySQL via
-    mysqld_exporter, Redis via redis_exporter)."""
+    mysqld_exporter, Redis via redis_exporter, MongoDB via Percona mongodb_exporter)."""
     NODEJS = "nodejs"
     """Node.js process health (prom-client default metrics): event loop lag, heap, garbage
     collection, handles, CPU, file descriptors."""

@@ -71,6 +71,7 @@ MYSQL_PRIMARY = {"job": "mysql", "instance": "mysql-primary:9104"}
 MYSQL_REPLICA = {"job": "mysql", "instance": "mysql-replica:9104"}
 REDIS_MASTER = {"job": "redis", "instance": "redis://redis-master:6379"}
 REDIS_REPLICA = {"job": "redis", "instance": "redis://redis-replica:6379"}
+MONGO_SERVER = {"job": "mongo", "instance": "mongo:9216"}
 NODEJS_APP = {"job": "storefront", "instance": "storefront:9464"}
 GO_APP = {"job": "inventory", "instance": "inventory:2112"}
 SEAWEEDFS_FILER = "seaweedfs-filer"
@@ -126,6 +127,11 @@ class Scenario:
     redis_eviction_storm: bool = False
     """The Redis master fills maxmemory for 1 h, ending 7 h before T: keys are evicted, the
     keyspace miss share climbs and commands slow down."""
+    mongo: bool = True
+    """A standalone mongod (Percona mongodb_exporter)."""
+    mongo_cache_pressure: bool = False
+    """The mongod's WiredTiger cache fills up for 1 h, ending 6 h before T: dirty data piles up,
+    operations queue for locks and mean latency climbs."""
     nodejs: bool = True
     """A Node.js storefront process (prom-client default metrics)."""
     nodejs_event_loop_block: bool = False
@@ -165,6 +171,7 @@ SCENARIOS: dict[str, Scenario] = {
         database_pileup=True,
         mysql_contention=True,
         redis_eviction_storm=True,
+        mongo_cache_pressure=True,
         nodejs_event_loop_block=True,
         go_goroutine_leak=True,
         seaweedfs_disk_full=True,
@@ -269,6 +276,8 @@ def build_series(
         _add_mysql_series(builder, gen)
     if scenario.redis:
         _add_redis_series(builder, gen)
+    if scenario.mongo:
+        _add_mongo_series(builder, gen)
     if scenario.nodejs:
         _add_nodejs_series(builder, gen)
     if scenario.go:
@@ -469,6 +478,38 @@ def _add_redis_series(builder: _SeriesBuilder, gen: _Gen) -> None:
         builder.add("redis_keyspace_lookups", server, gen.available(lookups))
         builder.add("redis_keyspace_misses", server, gen.available(misses))
     builder.add("redis_replica_link_down", REDIS_REPLICA, gen.available(np.zeros(N)))
+
+
+def _add_mongo_series(builder: _SeriesBuilder, gen: _Gen) -> None:
+    pressure = slice(N - 84, N - 72)
+    steps = pressure.stop - pressure.start
+    connections = np.clip(gen.base(0.2, 0.05, 0.01), 0, 1)
+    operations = np.clip(gen.base(500.0, 150.0, 15.0), 0, None)
+    latency = np.clip(gen.base(3e-4, 5e-5, 2e-5), 1e-5, None)
+    cache = np.clip(gen.base(0.80, 0.01, 0.003), 0, 1)
+    dirty = np.clip(gen.base(0.01, 0.002, 0.001), 0, 1)
+    lock_queue = np.round(np.clip(gen.base(0.3, 0.2, 0.3), 0, None))
+    conflicts = np.clip(gen.base(0.5, 0.2, 0.05), 0, None)
+    queries = operations * 0.12
+    scans = np.clip(queries * 0.01 + gen.rng.normal(0, 0.05, N), 0, None)
+    if gen.scenario.mongo_cache_pressure:
+        cache[pressure] = np.linspace(0.85, 0.97, steps)
+        dirty[pressure] = np.linspace(0.05, 0.14, steps)
+        lock_queue[pressure] = 20.0
+        latency[pressure] = 0.003
+    builder.add("mongo_down", MONGO_SERVER, gen.available(np.zeros(N)))
+    builder.add("mongo_connections_used_ratio", MONGO_SERVER, gen.available(connections))
+    builder.add("mongo_connections_rejected", MONGO_SERVER, gen.available(np.zeros(N)))
+    builder.add("mongo_operations", MONGO_SERVER, gen.available(operations))
+    builder.add("mongo_op_latency_mean", MONGO_SERVER, gen.available(latency))
+    builder.add("mongo_cache_used_ratio", MONGO_SERVER, gen.available(cache))
+    builder.add("mongo_cache_dirty_ratio", MONGO_SERVER, gen.available(dirty))
+    builder.add("mongo_lock_queue", MONGO_SERVER, gen.available(lock_queue))
+    builder.add("mongo_write_conflicts", MONGO_SERVER, gen.available(conflicts))
+    builder.add("mongo_asserts", MONGO_SERVER, gen.available(np.zeros(N)))
+    builder.add("mongo_cursor_timeouts", MONGO_SERVER, gen.available(np.zeros(N)))
+    builder.add("mongo_queries", MONGO_SERVER, gen.available(queries))
+    builder.add("mongo_collection_scans", MONGO_SERVER, gen.available(scans))
 
 
 def _add_nodejs_series(builder: _SeriesBuilder, gen: _Gen) -> None:
@@ -763,6 +804,11 @@ class SyntheticMetricsSource:
             *(
                 (d.signal for d in CATALOG if d.signal.startswith("redis_"))
                 if scenario.redis
+                else ()
+            ),
+            *(
+                (d.signal for d in CATALOG if d.signal.startswith("mongo_"))
+                if scenario.mongo
                 else ()
             ),
             *(

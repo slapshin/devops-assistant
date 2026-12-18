@@ -1,4 +1,5 @@
-"""Database rules: shared engine-neutral signals plus PostgreSQL, MySQL and Redis specifics."""
+"""Database rules: shared engine-neutral signals plus PostgreSQL, MySQL, Redis and MongoDB
+specifics."""
 
 from app.analysis.rules.base import Dir, Rule, RuleKind
 from app.domain.common import Severity, SignalFamily
@@ -305,4 +306,133 @@ REDIS_RULES = (
     ),
 )
 
-DATABASE_RULES = SHARED_DATABASE_RULES + POSTGRES_RULES + MYSQL_RULES + REDIS_RULES
+MONGODB_RULES = (
+    Rule(
+        "database_operation_rate",
+        F.DATABASE,
+        "Operation rate",
+        thresholds="database_query_rate",
+        direction=Dir.BOTH,
+        severity_cap=Severity.MEDIUM,
+        title_up="Operation rate increase",
+        title_down="Operation rate drop",
+        summary="The MongoDB operation rate moved outside its usual range.",
+        help=(
+            "A drop can mean clients cannot connect; a rise new load, retries or an N+1 "
+            "pattern after a deploy. Correlate with request rates."
+        ),
+    ),
+    Rule(
+        "database_operation_latency",
+        F.DATABASE,
+        "Mean operation latency",
+        thresholds="database_operation_latency",
+        volume_guard=True,
+        volume_noun="operations",
+        summary="MongoDB reads, writes and commands took longer on average.",
+        help=(
+            "Find slow operations (profiler, db.currentOp(), slow-query log), check the "
+            "WiredTiger cache, lock queue and disk latency."
+        ),
+    ),
+    Rule(
+        "database_cache_fill_ratio",
+        F.DATABASE,
+        "WiredTiger cache fill",
+        thresholds="database_cache_fill_ratio",
+        title_up="WiredTiger cache fill above expected range",
+        summary=(
+            "The WiredTiger cache filled up further; near 95 % application threads must evict "
+            "pages themselves and operations slow down."
+        ),
+        help=(
+            "Check the working set against the cache size (storage.wiredTiger.engineConfig."
+            "cacheSizeGB), collection scans and large aggregations."
+        ),
+    ),
+    Rule(
+        "database_cache_dirty_ratio",
+        F.DATABASE,
+        "WiredTiger dirty cache",
+        thresholds="database_cache_dirty_ratio",
+        title_up="Dirty data in the WiredTiger cache above expected range",
+        summary=(
+            "More modified data waited in the WiredTiger cache to be written; above 20 % "
+            "application threads must write it out themselves."
+        ),
+        help=(
+            "Check write bursts and disk write latency, and checkpoints that take longer than "
+            "usual."
+        ),
+    ),
+    Rule(
+        "database_lock_queue",
+        F.DATABASE,
+        "Lock queue",
+        thresholds="database_lock_queue",
+        severity_cap=Severity.MEDIUM,
+        title_up="Operations queued for locks above expected range",
+        summary="More MongoDB operations waited for a lock instead of running.",
+        help=(
+            "Find long-running or blocking operations in db.currentOp() (index builds, "
+            "collection-wide updates) and check the WiredTiger tickets."
+        ),
+    ),
+    Rule(
+        "database_collection_scan_ratio",
+        F.DATABASE,
+        "Collection scans",
+        thresholds="database_collection_scan_ratio",
+        volume_guard=True,
+        volume_noun="queries",
+        severity_cap=Severity.MEDIUM,
+        title_up="Collection-scan share above expected range",
+        summary="More queries scanned whole collections instead of using an index.",
+        help=(
+            "Find the queries with COLLSCAN plans (profiler, explain()) and add or fix the "
+            "indexes they need; check for a dropped index or a new query shape."
+        ),
+    ),
+    Rule(
+        "database_write_conflicts",
+        F.DATABASE,
+        "Write conflicts",
+        thresholds="database_write_conflicts",
+        severity_cap=Severity.MEDIUM,
+        title_up="Write conflicts above expected range",
+        summary="More concurrent writes to the same documents conflicted and had to be retried.",
+        help=(
+            "Find hot documents (counters, shared status fields) and concurrent updates to "
+            "them; spread or batch the writes."
+        ),
+    ),
+    Rule(
+        "database_asserts",
+        F.DATABASE,
+        "Server assertions",
+        kind=RuleKind.EVENT,
+        event_points=2,
+        title_up="MongoDB raised server assertions",
+        summary="mongod raised regular, warning or message assertions, i.e. internal errors.",
+        help=(
+            "Read the mongod log around the episode for the assertion messages; repeated "
+            "regular assertions can mean data corruption or a server bug."
+        ),
+    ),
+    Rule(
+        "database_cursor_timeouts",
+        F.DATABASE,
+        "Cursor timeouts",
+        kind=RuleKind.EVENT,
+        event_points=1,
+        severity_cap=Severity.MEDIUM,
+        title_up="Cursors closed by the idle timeout",
+        summary="mongod closed idle cursors that clients had left open.",
+        help=(
+            "Find clients that stop iterating a cursor without closing it or process batches "
+            "slower than cursorTimeoutMillis; their next getMore fails."
+        ),
+    ),
+)
+
+DATABASE_RULES = SHARED_DATABASE_RULES + POSTGRES_RULES + MYSQL_RULES + REDIS_RULES + MONGODB_RULES

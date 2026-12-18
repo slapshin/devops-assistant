@@ -17,8 +17,8 @@
     ]
   },
   "end_time": "2026-09-30T10:05:00Z",
-  "detector_version": "detectors-2026.11.05",
-  "config_hash": "f68a407fd3c0",
+  "detector_version": "detectors-2026.12.18",
+  "config_hash": "5fa5340af80f",
   "trigger": "manual",
   "state": "running",
   "stages": [

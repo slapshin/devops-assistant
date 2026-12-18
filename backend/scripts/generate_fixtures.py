@@ -1380,6 +1380,7 @@ def related_report() -> AnalysisReport:
         proxies=False,
         mysql=False,
         redis=False,
+        mongo=False,
         nodejs=False,
         go=False,
         seaweedfs=False,

@@ -10,7 +10,7 @@ from pydantic import Field
 
 from app.domain.common import STEP_SECONDS, Contract
 
-DETECTOR_VERSION = "detectors-2026.11.05"
+DETECTOR_VERSION = "detectors-2026.12.18"
 CONFIG_HASH_HEX_CHARS = 12
 
 
@@ -89,6 +89,21 @@ _DEFAULT_SIGNALS: dict[str, SignalThresholds] = {
     "database_evictions": _T(min_rel_factor=2.0, min_abs_effect=1.0, abs_floor=0.1),
     "database_command_latency": _T(min_rel_factor=2.0, min_abs_effect=0.0005, abs_floor=0.00001),
     "database_cache_miss_ratio": _T(min_rel_factor=1.5, min_abs_effect=0.10, abs_floor=0.01),
+    "database_operation_latency": _T(min_rel_factor=2.0, min_abs_effect=0.001, abs_floor=0.00001),
+    "database_cache_fill_ratio": _T(
+        min_abs_effect=0.10, abs_floor=0.01, absolute_high=0.95, absolute_min_minutes=5
+    ),
+    "database_cache_dirty_ratio": _T(
+        min_rel_factor=2.0,
+        min_abs_effect=0.02,
+        abs_floor=0.002,
+        absolute_high=0.10,
+        absolute_critical=0.20,
+        absolute_min_minutes=5,
+    ),
+    "database_lock_queue": _T(min_rel_factor=3.0, min_abs_effect=5.0, abs_floor=1.0),
+    "database_collection_scan_ratio": _T(min_rel_factor=1.5, min_abs_effect=0.05, abs_floor=0.005),
+    "database_write_conflicts": _T(min_rel_factor=3.0, min_abs_effect=1.0, abs_floor=0.1),
     "runtime_eventloop_lag": _T(
         min_rel_factor=2.0, min_abs_effect=0.05, abs_floor=0.005, absolute_high=0.5
     ),
