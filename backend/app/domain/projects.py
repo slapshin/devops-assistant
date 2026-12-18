@@ -1,9 +1,9 @@
-"""Projects: user-managed analysis scopes and the sources they are analysed from (T011, T014).
+"""Projects: user-managed analysis targets and the sources they are analysed from (T011, T014).
 
-A project holds at most one data source per kind; its equality label matchers select the
-series of its Prometheus source. Each source authenticates with one of its kind's mechanisms
-(``app.domain.auth``) through a credential of its kind. New source kinds are added as new
-members of ``SourceKind`` and of the source unions without changing storage.
+A project holds at most one data source per kind; its label matchers describe the project and
+select the series of its Prometheus source. Each source authenticates with one of its kind's
+mechanisms (``app.domain.auth``) through a credential of its kind. New source kinds are added as
+new members of ``SourceKind`` and of the source unions without changing storage.
 """
 
 import re

@@ -216,7 +216,7 @@ Source: the default registry of [client_golang](https://github.com/prometheus/cl
 
 Notes and limitations:
 
-- Every Go program instrumented with client_golang exports these metrics, including the Go-written exporters (node_exporter, cAdvisor, postgres_exporter, mysqld_exporter, redis_exporter) and Traefik. Those in the project's scope are analysed as processes too; narrow the label matchers if that is not wanted.
+- Every Go program instrumented with client_golang exports these metrics, including the Go-written exporters (node_exporter, cAdvisor, postgres_exporter, mysqld_exporter, redis_exporter) and Traefik. Those in the Prometheus source's scope are analysed as processes too; narrow the label matchers if that is not wanted.
 - `go_gc_duration_seconds` covers stop-the-world pauses only, not the concurrent mark phase, so it understates GC CPU cost; a rising pause share still flags allocation pressure.
 - File descriptor metrics exist on Linux only.
 - Not covered: `GOMEMLIMIT` (`go_gc_gomemlimit_bytes` is `math.MaxInt64` when unset, so the heap is analysed against its own baseline only), the opt-in `runtime/metrics` collectors (scheduler latency, per-class allocations), restarts (`process_start_time_seconds`, as for Node.js) and metrics registered under a custom namespace.

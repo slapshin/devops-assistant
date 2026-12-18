@@ -1,8 +1,8 @@
 """Framework-independent analysis pipeline: the single entry point for web, CLI, and schedules.
 
-One immutable request (project scope, frozen end time T, detector version/config hash) flows
-through the project's metrics source (capability discovery, collection), deterministic
-detection, and optional AI explanation.
+One immutable request (project and its sources' scopes, frozen end time T, detector
+version/config hash) flows through the project's metrics source (capability discovery,
+collection), deterministic detection, and optional AI explanation.
 """
 
 import logging

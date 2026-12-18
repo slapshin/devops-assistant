@@ -1,7 +1,7 @@
 """Deterministic synthetic MetricsSource for tests, UI development, and offline demos.
 
 Series use neutral, made-up labels (node "shop-production", HTTP job "checkout-api") and
-carry whatever matchers the project's scope has, so any project can point at it. Values are
+carry whatever label matchers the project has, so any project can point at it. Values are
 synthetic. The source reports ``backend="synthetic"`` so reports can never be mistaken for live
 data.
 """

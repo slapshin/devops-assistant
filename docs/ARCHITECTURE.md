@@ -88,7 +88,7 @@ Freeze units, nullable fields, error codes, JSON examples, and ownership of evid
 
 ## Resource and HTTP semantics
 
-Node identity starts with the project scope plus `(job, instance)`. Preserve device/mountpoint for disk findings. Container identity needs discovery of actual container labels. Service identity prefers an explicit service label, falling back to `job`; preserve route/method and instance for drill-down.
+Node identity starts with the project's label matchers plus `(job, instance)`. Preserve device/mountpoint for disk findings. Container identity needs discovery of actual container labels. Service identity prefers an explicit service label, falling back to `job`; preserve route/method and instance for drill-down.
 
 The supplied node instance `paas-production` and HTTP instance `10.0.4.251:5555` are different namespaces. Never infer a service-to-host relationship from these alone. Cross-layer attribution needs an explicit mapping or shared identifying labels; temporal overlap can only support a hypothesis.
 
