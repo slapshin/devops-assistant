@@ -25,7 +25,7 @@ from app.domain.interfaces import (
 from app.domain.jobs import StageProgress
 from app.domain.metrics import CapabilityStatus
 from app.domain.projects import CloudflareConnection, CloudflareSourceInput
-from app.domain.report import AnalysisReport, AnalysisRequest, AnalysisWindows, ReportState
+from app.domain.report import AnalysisReport, AnalysisWindows, ReportState
 from app.main import create_app
 from app.service import AnalysisPipeline
 from app.settings import load_settings
@@ -470,12 +470,7 @@ async def run(*sources: OpenedSource) -> AnalysisReport:
     pipeline = AnalysisPipeline(
         StaticSources(*sources), RobustDetector(), config, FakeExplanationProvider()
     )
-    request = AnalysisRequest(
-        scope=make_scope(),
-        end_time=END,
-        detector_version=config.version,
-        config_hash=config.config_hash,
-    )
+    request = pipeline.request_for(make_scope(), END)
 
     return await pipeline.run(
         "01999a2b-0000-7000-8000-0000000000cf", request, Progress(), CancellationToken()

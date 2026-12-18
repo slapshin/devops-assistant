@@ -74,6 +74,15 @@ class AnalysisPipeline:
         self.unavailable_reason = unavailable_reason
         self.max_report_bytes = max_report_bytes
 
+    def request_for(self, scope: Scope, end_time: datetime) -> AnalysisRequest:
+        """The request for ``scope`` at ``end_time``, stamped with this pipeline's detector."""
+        return AnalysisRequest(
+            scope=scope,
+            end_time=end_time,
+            detector_version=self.config.version,
+            config_hash=self.config.config_hash,
+        )
+
     async def run(
         self,
         analysis_id: str,
@@ -81,6 +90,14 @@ class AnalysisPipeline:
         progress: ProgressReporter,
         cancel: CancellationToken,
     ) -> AnalysisReport:
+        if (request.detector_version, request.config_hash) != (
+            self.config.version,
+            self.config.config_hash,
+        ):
+            raise ValueError(
+                f"request detector config {request.detector_version}/{request.config_hash} "
+                f"differs from the pipeline's {self.config.version}/{self.config.config_hash}"
+            )
         windows = AnalysisWindows.for_end(request.end_time, self.config.step_seconds)
 
         async def stage(name: StageName, status: StageStatus, message: str | None = None) -> None:

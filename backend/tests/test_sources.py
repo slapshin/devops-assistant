@@ -76,12 +76,7 @@ def _pipeline(*sources: OpenedSource) -> tuple[AnalysisPipeline, AnalysisRequest
     pipeline = AnalysisPipeline(
         StaticSources(*sources), RobustDetector(), config, FakeExplanationProvider()
     )
-    request = AnalysisRequest(
-        scope=make_scope(),
-        end_time=END,
-        detector_version=config.version,
-        config_hash=config.config_hash,
-    )
+    request = pipeline.request_for(make_scope(), END)
     return pipeline, request
 
 

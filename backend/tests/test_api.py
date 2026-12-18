@@ -25,7 +25,7 @@ from app.domain.interfaces import (
 )
 from app.domain.jobs import StageProgress
 from app.domain.metrics import MetricCapability
-from app.domain.report import AnalysisReport, AnalysisRequest, AnalysisWindows, Exclusion
+from app.domain.report import AnalysisReport, AnalysisWindows, Exclusion
 from app.jobs import RunnerLimits
 from app.main import create_app
 from app.service import MAX_REPORT_BYTES, AnalysisPipeline
@@ -384,12 +384,7 @@ async def test_pipeline_is_usable_without_the_web_framework() -> None:
         FakeExplanationProvider(),
     )
     end = datetime(2026, 9, 30, 10, 5, tzinfo=UTC)
-    request = AnalysisRequest(
-        scope=make_scope(),
-        end_time=end,
-        detector_version=config.version,
-        config_hash=config.config_hash,
-    )
+    request = pipeline.request_for(make_scope(), end)
 
     class Progress:
         def __init__(self) -> None:
@@ -413,6 +408,32 @@ async def test_pipeline_is_usable_without_the_web_framework() -> None:
     }
 
 
+async def test_pipeline_refuses_a_request_for_another_detector_config() -> None:
+    pipeline = AnalysisPipeline(
+        StaticSources(SyntheticMetricsSource("healthy")), RobustDetector(), DetectorConfig(), None
+    )
+    request = pipeline.request_for(make_scope(), datetime(2026, 9, 30, 10, 5, tzinfo=UTC))
+    stale = request.model_copy(update={"config_hash": "0" * 12})
+
+    class Nop:
+        async def update(self, progress: StageProgress) -> None:
+            pass
+
+    with pytest.raises(ValueError, match="config"):
+        await pipeline.run(
+            "01999a2b-0000-7000-8000-00000000000d", stale, Nop(), CancellationToken()
+        )
+
+
+def test_runner_requests_carry_the_pipeline_detector(client: TestClient) -> None:
+    services = client.app.state.services  # type: ignore[attr-defined]
+
+    request = services.runner.request_for(make_scope(), datetime(2026, 9, 30, 10, 5, tzinfo=UTC))
+
+    assert request.detector_version == services.config.version
+    assert request.config_hash == services.config.config_hash
+
+
 def test_report_size_budget_disclosed() -> None:
     config = DetectorConfig()
     pipeline = AnalysisPipeline(
@@ -423,12 +444,7 @@ def test_report_size_budget_disclosed() -> None:
         max_report_bytes=46_000,
     )
     end = datetime(2026, 9, 30, 10, 5, tzinfo=UTC)
-    request = AnalysisRequest(
-        scope=make_scope(),
-        end_time=end,
-        detector_version=config.version,
-        config_hash=config.config_hash,
-    )
+    request = pipeline.request_for(make_scope(), end)
 
     class Nop:
         async def update(self, progress: StageProgress) -> None:
@@ -452,12 +468,7 @@ def run_pipeline(provider: Any = None, max_report_bytes: int = MAX_REPORT_BYTES)
         provider,
         max_report_bytes=max_report_bytes,
     )
-    request = AnalysisRequest(
-        scope=make_scope(),
-        end_time=datetime(2026, 9, 30, 10, 5, tzinfo=UTC),
-        detector_version=config.version,
-        config_hash=config.config_hash,
-    )
+    request = pipeline.request_for(make_scope(), datetime(2026, 9, 30, 10, 5, tzinfo=UTC))
 
     class Nop:
         async def update(self, progress: StageProgress) -> None:

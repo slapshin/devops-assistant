@@ -311,7 +311,9 @@ async def run(scenario: str, rules: list[CustomRule]) -> AnalysisReport:
     pipeline = AnalysisPipeline(
         StaticSources(SyntheticMetricsSource(scenario, rules)), RobustDetector(), CONFIG, None
     )
-    return await pipeline.run("a-1", REQUEST, Progress(), CancellationToken())
+    return await pipeline.run(
+        "a-1", pipeline.request_for(SCOPE, T), Progress(), CancellationToken()
+    )
 
 
 def custom_findings(report: AnalysisReport) -> dict[str, Finding]:

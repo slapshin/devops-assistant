@@ -89,7 +89,7 @@ def build_services(
     channels = SqliteChannelRepository(repo.engine, box)
     registry = ChannelDrivers(build_drivers(settings) if drivers is None else drivers)
     notifier = ReportNotifier(projects, repo, channels, registry, settings.app_public_url)
-    runner = JobRunner(repo, pipeline, config, settings.explanation_status, limits, notifier)
+    runner = JobRunner(repo, pipeline, settings.explanation_status, limits, notifier)
     scheduler = ReportScheduler(projects, runner)
     return Services(
         settings,
