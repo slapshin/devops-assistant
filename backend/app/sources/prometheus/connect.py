@@ -1,23 +1,28 @@
 """Opening a Prometheus-compatible source from its connection, and its connection test
 (matching series, history, families)."""
 
+import asyncio
 from collections.abc import AsyncGenerator
-from contextlib import asynccontextmanager
-from datetime import UTC, datetime
+from contextlib import AbstractAsyncContextManager, asynccontextmanager
+from datetime import UTC, datetime, timedelta
 
 import httpx
 
 from app.domain.common import STEP_SECONDS, Scope, SourceKind
+from app.domain.custom_rules import CustomRule, CustomRulePreview
 from app.domain.projects import ConnectionTest, PrometheusConnection, synthetic_url
 from app.domain.report import AnalysisWindows
+from app.sources.base import SourceKindAdapter
 from app.sources.probe import guarded, summarise_families
 from app.sources.prometheus.client import PrometheusClient
 from app.sources.prometheus.promql import scope_matchers
-from app.sources.prometheus.source import PrometheusMetricsSource
-from app.sources.prometheus.synthetic import SyntheticMetricsSource
+from app.sources.prometheus.source import PrometheusMetricsSource, failed_preview
+from app.sources.prometheus.synthetic import SCENARIOS, SyntheticMetricsSource
 
 type PrometheusSource = PrometheusMetricsSource | SyntheticMetricsSource
 
+PREVIEW_TIMEOUT_SECONDS = 30
+"""End-to-end bound of one custom-rule preview (open, query, close)."""
 HISTORY_PROBE_DAYS = 30
 HISTORY_PROBE_STEP_SECONDS = 3600
 SECONDS_PER_DAY = 86400
@@ -83,3 +88,30 @@ async def _measure(source: PrometheusSource, scope: Scope, now: datetime) -> Con
 
 async def probe_prometheus(source: PrometheusSource, scope: Scope) -> ConnectionTest:
     return await guarded(SourceKind.PROMETHEUS, lambda now: _measure(source, scope, now))
+
+
+async def preview_prometheus(
+    opening: AbstractAsyncContextManager[PrometheusSource],
+    rule: CustomRule,
+    scope: Scope,
+    end_time: datetime,
+) -> CustomRulePreview:
+    """One custom rule over the 24 h before ``end_time``, bounded end to end by
+    ``PREVIEW_TIMEOUT_SECONDS`` (opening and closing the source included); query errors and
+    a timeout are in the result."""
+    try:
+        async with asyncio.timeout(PREVIEW_TIMEOUT_SECONDS):
+            async with opening as prometheus:
+                return await prometheus.preview_rule(rule, scope, end_time, STEP_SECONDS)
+    except TimeoutError:
+        return failed_preview(
+            None,
+            end_time - timedelta(days=1),
+            STEP_SECONDS,
+            f"No answer within {PREVIEW_TIMEOUT_SECONDS} s.",
+        )
+
+
+PROMETHEUS = SourceKindAdapter(
+    SourceKind.PROMETHEUS, "url", SCENARIOS, connect_prometheus, probe_prometheus
+)

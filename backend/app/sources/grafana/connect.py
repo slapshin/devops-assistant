@@ -9,11 +9,12 @@ import httpx
 from app.domain.common import STEP_SECONDS, Scope, SourceKind
 from app.domain.projects import ConnectionTest, GrafanaConnection, synthetic_url
 from app.domain.report import AnalysisWindows
+from app.sources.base import SourceKindAdapter
 from app.sources.grafana.api import GrafanaApi
 from app.sources.grafana.catalog import State, classify
 from app.sources.grafana.client import GrafanaClient
 from app.sources.grafana.source import GrafanaMetricsSource
-from app.sources.grafana.synthetic import SyntheticGrafanaApi
+from app.sources.grafana.synthetic import SCENARIOS, SyntheticGrafanaApi
 from app.sources.probe import guarded, summarise_families
 
 
@@ -74,3 +75,8 @@ async def _measure(source: GrafanaMetricsSource, scope: Scope, now: datetime) ->
 
 async def probe_grafana(source: GrafanaMetricsSource, scope: Scope) -> ConnectionTest:
     return await guarded(SourceKind.GRAFANA, lambda now: _measure(source, scope, now))
+
+
+GRAFANA = SourceKindAdapter(
+    SourceKind.GRAFANA, "api_url", SCENARIOS, connect_grafana, probe_grafana
+)
