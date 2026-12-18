@@ -25,8 +25,8 @@
     "step_seconds": 300
   },
   "generated_at": "2026-09-30T10:05:00Z",
-  "detector_version": "detectors-2026.11.05",
-  "config_hash": "f68a407fd3c0",
+  "detector_version": "detectors-2026.12.18",
+  "config_hash": "5fa5340af80f",
   "sources": [
     {
       "kind": "prometheus",
@@ -1763,6 +1763,272 @@
     },
     {
       "source": "prometheus",
+      "family": "database",
+      "signal": "mongo_down",
+      "status": "supported",
+      "verified": true,
+      "required_metrics": [
+        "mongodb_up"
+      ],
+      "required_labels": [
+        "project",
+        "job",
+        "instance"
+      ],
+      "observed_metrics": [
+        "mongodb_up"
+      ],
+      "reason": null,
+      "history_days": 28.0
+    },
+    {
+      "source": "prometheus",
+      "family": "database",
+      "signal": "mongo_connections_used_ratio",
+      "status": "supported",
+      "verified": true,
+      "required_metrics": [
+        "mongodb_ss_connections"
+      ],
+      "required_labels": [
+        "project",
+        "job",
+        "instance"
+      ],
+      "observed_metrics": [
+        "mongodb_ss_connections"
+      ],
+      "reason": null,
+      "history_days": 28.0
+    },
+    {
+      "source": "prometheus",
+      "family": "database",
+      "signal": "mongo_connections_rejected",
+      "status": "supported",
+      "verified": true,
+      "required_metrics": [
+        "mongodb_ss_connections"
+      ],
+      "required_labels": [
+        "project",
+        "job",
+        "instance"
+      ],
+      "observed_metrics": [
+        "mongodb_ss_connections"
+      ],
+      "reason": null,
+      "history_days": 28.0
+    },
+    {
+      "source": "prometheus",
+      "family": "database",
+      "signal": "mongo_operations",
+      "status": "supported",
+      "verified": true,
+      "required_metrics": [
+        "mongodb_ss_opcounters"
+      ],
+      "required_labels": [
+        "project",
+        "job",
+        "instance"
+      ],
+      "observed_metrics": [
+        "mongodb_ss_opcounters"
+      ],
+      "reason": null,
+      "history_days": 28.0
+    },
+    {
+      "source": "prometheus",
+      "family": "database",
+      "signal": "mongo_op_latency_mean",
+      "status": "supported",
+      "verified": true,
+      "required_metrics": [
+        "mongodb_ss_opLatencies_latency",
+        "mongodb_ss_opLatencies_ops"
+      ],
+      "required_labels": [
+        "project",
+        "job",
+        "instance"
+      ],
+      "observed_metrics": [
+        "mongodb_ss_opLatencies_latency",
+        "mongodb_ss_opLatencies_ops"
+      ],
+      "reason": null,
+      "history_days": 28.0
+    },
+    {
+      "source": "prometheus",
+      "family": "database",
+      "signal": "mongo_cache_used_ratio",
+      "status": "supported",
+      "verified": true,
+      "required_metrics": [
+        "mongodb_ss_wt_cache_bytes_currently_in_the_cache",
+        "mongodb_ss_wt_cache_maximum_bytes_configured"
+      ],
+      "required_labels": [
+        "project",
+        "job",
+        "instance"
+      ],
+      "observed_metrics": [
+        "mongodb_ss_wt_cache_bytes_currently_in_the_cache",
+        "mongodb_ss_wt_cache_maximum_bytes_configured"
+      ],
+      "reason": null,
+      "history_days": 28.0
+    },
+    {
+      "source": "prometheus",
+      "family": "database",
+      "signal": "mongo_cache_dirty_ratio",
+      "status": "supported",
+      "verified": true,
+      "required_metrics": [
+        "mongodb_ss_wt_cache_tracked_dirty_bytes_in_the_cache",
+        "mongodb_ss_wt_cache_maximum_bytes_configured"
+      ],
+      "required_labels": [
+        "project",
+        "job",
+        "instance"
+      ],
+      "observed_metrics": [
+        "mongodb_ss_wt_cache_tracked_dirty_bytes_in_the_cache",
+        "mongodb_ss_wt_cache_maximum_bytes_configured"
+      ],
+      "reason": null,
+      "history_days": 28.0
+    },
+    {
+      "source": "prometheus",
+      "family": "database",
+      "signal": "mongo_lock_queue",
+      "status": "supported",
+      "verified": true,
+      "required_metrics": [
+        "mongodb_ss_globalLock_currentQueue"
+      ],
+      "required_labels": [
+        "project",
+        "job",
+        "instance"
+      ],
+      "observed_metrics": [
+        "mongodb_ss_globalLock_currentQueue"
+      ],
+      "reason": null,
+      "history_days": 28.0
+    },
+    {
+      "source": "prometheus",
+      "family": "database",
+      "signal": "mongo_write_conflicts",
+      "status": "supported",
+      "verified": true,
+      "required_metrics": [
+        "mongodb_ss_metrics_operation_writeConflicts"
+      ],
+      "required_labels": [
+        "project",
+        "job",
+        "instance"
+      ],
+      "observed_metrics": [
+        "mongodb_ss_metrics_operation_writeConflicts"
+      ],
+      "reason": null,
+      "history_days": 28.0
+    },
+    {
+      "source": "prometheus",
+      "family": "database",
+      "signal": "mongo_asserts",
+      "status": "supported",
+      "verified": true,
+      "required_metrics": [
+        "mongodb_ss_asserts"
+      ],
+      "required_labels": [
+        "project",
+        "job",
+        "instance"
+      ],
+      "observed_metrics": [
+        "mongodb_ss_asserts"
+      ],
+      "reason": null,
+      "history_days": 28.0
+    },
+    {
+      "source": "prometheus",
+      "family": "database",
+      "signal": "mongo_cursor_timeouts",
+      "status": "supported",
+      "verified": true,
+      "required_metrics": [
+        "mongodb_ss_metrics_cursor_timedOut"
+      ],
+      "required_labels": [
+        "project",
+        "job",
+        "instance"
+      ],
+      "observed_metrics": [
+        "mongodb_ss_metrics_cursor_timedOut"
+      ],
+      "reason": null,
+      "history_days": 28.0
+    },
+    {
+      "source": "prometheus",
+      "family": "database",
+      "signal": "mongo_queries",
+      "status": "supported",
+      "verified": true,
+      "required_metrics": [
+        "mongodb_ss_opcounters"
+      ],
+      "required_labels": [
+        "project",
+        "job",
+        "instance"
+      ],
+      "observed_metrics": [
+        "mongodb_ss_opcounters"
+      ],
+      "reason": null,
+      "history_days": 28.0
+    },
+    {
+      "source": "prometheus",
+      "family": "database",
+      "signal": "mongo_collection_scans",
+      "status": "supported",
+      "verified": true,
+      "required_metrics": [
+        "mongodb_ss_metrics_queryExecutor_collectionScans_nonTailable"
+      ],
+      "required_labels": [
+        "project",
+        "job",
+        "instance"
+      ],
+      "observed_metrics": [
+        "mongodb_ss_metrics_queryExecutor_collectionScans_nonTailable"
+      ],
+      "reason": null,
+      "history_days": 28.0
+    },
+    {
+      "source": "prometheus",
       "family": "nodejs",
       "signal": "nodejs_eventloop_lag",
       "status": "supported",
@@ -3279,8 +3545,8 @@
       "family": "database",
       "status": "no_anomaly",
       "capability": "supported",
-      "evaluated_series": 43,
-      "total_series": 43,
+      "evaluated_series": 55,
+      "total_series": 55,
       "baseline_days": 14,
       "reasons": [
         {
@@ -3341,9 +3607,9 @@
   ],
   "findings": [
     {
-      "finding_id": "fnd_f07fc3689d4a6e28",
+      "finding_id": "fnd_9897bc92cbd795db",
       "detector": "level:custom_email_queue",
-      "detector_version": "detectors-2026.11.05",
+      "detector_version": "detectors-2026.12.18",
       "method": "absolute",
       "family": "custom",
       "signal": "custom_email_queue",
@@ -3381,10 +3647,10 @@
       "baseline_days": 14,
       "baseline_mode": "time_of_day",
       "evidence_ids": [
-        "evd_d3bd50de72835edc"
+        "evd_7c24880ea13cabfa"
       ],
       "related_finding_ids": [
-        "fnd_40c69a4b8e55f6e0"
+        "fnd_26e009e5aa533f3d"
       ],
       "attributes": {},
       "alert_instances": [],
@@ -3394,9 +3660,9 @@
       "prior_episode_days": 0
     },
     {
-      "finding_id": "fnd_40c69a4b8e55f6e0",
+      "finding_id": "fnd_26e009e5aa533f3d",
       "detector": "level:custom_checkout_failures",
-      "detector_version": "detectors-2026.11.05",
+      "detector_version": "detectors-2026.12.18",
       "method": "relative",
       "family": "custom",
       "signal": "custom_checkout_failures",
@@ -3434,10 +3700,10 @@
       "baseline_days": 14,
       "baseline_mode": "time_of_day",
       "evidence_ids": [
-        "evd_ca65787a709cf105"
+        "evd_ae1320327407db80"
       ],
       "related_finding_ids": [
-        "fnd_f07fc3689d4a6e28"
+        "fnd_9897bc92cbd795db"
       ],
       "attributes": {},
       "alert_instances": [],
@@ -3461,14 +3727,14 @@
       "affected_entities": [
         "custom|job=checkout-api"
       ],
-      "observed_entity_minutes": 51840,
-      "anomalous_share": 0.001157,
+      "observed_entity_minutes": 53280,
+      "anomalous_share": 0.001126,
       "baseline_days_used": 14,
       "coverage": 1.0,
       "episodes": [
         {
-          "episode_id": "eps_f07fc3689d4a6e28",
-          "finding_id": "fnd_f07fc3689d4a6e28",
+          "episode_id": "eps_9897bc92cbd795db",
+          "finding_id": "fnd_9897bc92cbd795db",
           "entity": {
             "kind": "custom",
             "key": "custom|job=checkout-api",
@@ -3487,8 +3753,8 @@
           "unit": "count"
         },
         {
-          "episode_id": "eps_40c69a4b8e55f6e0",
-          "finding_id": "fnd_40c69a4b8e55f6e0",
+          "episode_id": "eps_26e009e5aa533f3d",
+          "finding_id": "fnd_26e009e5aa533f3d",
           "entity": {
             "kind": "custom",
             "key": "custom|job=checkout-api",
@@ -3519,7 +3785,7 @@
       "anomalous_minutes": 0,
       "peak_severity": null,
       "affected_entities": [],
-      "observed_entity_minutes": 51840,
+      "observed_entity_minutes": 53280,
       "anomalous_share": 0.0,
       "baseline_days_used": 14,
       "coverage": 1.0,
@@ -3536,7 +3802,7 @@
       "anomalous_minutes": 0,
       "peak_severity": null,
       "affected_entities": [],
-      "observed_entity_minutes": 51840,
+      "observed_entity_minutes": 53280,
       "anomalous_share": 0.0,
       "baseline_days_used": 14,
       "coverage": 1.0,
@@ -3553,7 +3819,7 @@
       "anomalous_minutes": 0,
       "peak_severity": null,
       "affected_entities": [],
-      "observed_entity_minutes": 51840,
+      "observed_entity_minutes": 53280,
       "anomalous_share": 0.0,
       "baseline_days_used": 14,
       "coverage": 1.0,
@@ -3570,7 +3836,7 @@
       "anomalous_minutes": 0,
       "peak_severity": null,
       "affected_entities": [],
-      "observed_entity_minutes": 51840,
+      "observed_entity_minutes": 53280,
       "anomalous_share": 0.0,
       "baseline_days_used": 14,
       "coverage": 1.0,
@@ -3587,7 +3853,7 @@
       "anomalous_minutes": 0,
       "peak_severity": null,
       "affected_entities": [],
-      "observed_entity_minutes": 51840,
+      "observed_entity_minutes": 53280,
       "anomalous_share": 0.0,
       "baseline_days_used": 14,
       "coverage": 1.0,
@@ -3604,7 +3870,7 @@
       "anomalous_minutes": 0,
       "peak_severity": null,
       "affected_entities": [],
-      "observed_entity_minutes": 51840,
+      "observed_entity_minutes": 53280,
       "anomalous_share": 0.0,
       "baseline_days_used": 14,
       "coverage": 1.0,
@@ -3621,7 +3887,7 @@
       "anomalous_minutes": 0,
       "peak_severity": null,
       "affected_entities": [],
-      "observed_entity_minutes": 51840,
+      "observed_entity_minutes": 53280,
       "anomalous_share": 0.0,
       "baseline_days_used": 14,
       "coverage": 1.0,
@@ -3638,7 +3904,7 @@
       "anomalous_minutes": 0,
       "peak_severity": null,
       "affected_entities": [],
-      "observed_entity_minutes": 51840,
+      "observed_entity_minutes": 53280,
       "anomalous_share": 0.0,
       "baseline_days_used": 14,
       "coverage": 1.0,
@@ -3655,7 +3921,7 @@
       "anomalous_minutes": 0,
       "peak_severity": null,
       "affected_entities": [],
-      "observed_entity_minutes": 51840,
+      "observed_entity_minutes": 53280,
       "anomalous_share": 0.0,
       "baseline_days_used": 14,
       "coverage": 1.0,
@@ -3672,7 +3938,7 @@
       "anomalous_minutes": 0,
       "peak_severity": null,
       "affected_entities": [],
-      "observed_entity_minutes": 51840,
+      "observed_entity_minutes": 53280,
       "anomalous_share": 0.0,
       "baseline_days_used": 14,
       "coverage": 1.0,
@@ -3689,7 +3955,7 @@
       "anomalous_minutes": 0,
       "peak_severity": null,
       "affected_entities": [],
-      "observed_entity_minutes": 51840,
+      "observed_entity_minutes": 53280,
       "anomalous_share": 0.0,
       "baseline_days_used": 14,
       "coverage": 1.0,
@@ -3706,7 +3972,7 @@
       "anomalous_minutes": 0,
       "peak_severity": null,
       "affected_entities": [],
-      "observed_entity_minutes": 51840,
+      "observed_entity_minutes": 53280,
       "anomalous_share": 0.0,
       "baseline_days_used": 14,
       "coverage": 1.0,
@@ -3723,7 +3989,7 @@
       "anomalous_minutes": 0,
       "peak_severity": null,
       "affected_entities": [],
-      "observed_entity_minutes": 51840,
+      "observed_entity_minutes": 53280,
       "anomalous_share": 0.0,
       "baseline_days_used": 14,
       "coverage": 1.0,
@@ -3733,7 +3999,7 @@
   "trend_summary": {
     "direction": "stable",
     "confidence": "high",
-    "recent_share": 0.000165,
+    "recent_share": 0.000161,
     "previous_share": 0.0,
     "recent_episodes": 2,
     "previous_episodes": 0,
@@ -3748,14 +4014,14 @@
         {
           "text": "E-mail queue depth at or above 2000 (threshold) on checkout-api may reflect a workload or configuration change around its start time.",
           "finding_ids": [
-            "fnd_f07fc3689d4a6e28"
+            "fnd_9897bc92cbd795db"
           ],
           "likelihood": "possible"
         },
         {
           "text": "Checkout failures above expected range on checkout-api may reflect a workload or configuration change around its start time.",
           "finding_ids": [
-            "fnd_40c69a4b8e55f6e0"
+            "fnd_26e009e5aa533f3d"
           ],
           "likelihood": "possible"
         }
@@ -3764,13 +4030,13 @@
         {
           "text": "Open the evidence chart for E-mail queue depth at or above 2000 (threshold) and compare with deploy and log history.",
           "finding_ids": [
-            "fnd_f07fc3689d4a6e28"
+            "fnd_9897bc92cbd795db"
           ]
         },
         {
           "text": "Open the evidence chart for Checkout failures above expected range and compare with deploy and log history.",
           "finding_ids": [
-            "fnd_40c69a4b8e55f6e0"
+            "fnd_26e009e5aa533f3d"
           ]
         }
       ],
@@ -3822,8 +4088,21 @@
   "diagnostics": [
     {
       "kind": "prometheus",
-      "summary": "12 storages, 10 databases, 2 nodes, 2 filesystems, 2 routes, 2 containers, 2 proxies, 2 processes, 1 upstream, 1 custom, 140 series",
+      "summary": "12 storages, 11 databases, 2 nodes, 2 filesystems, 2 routes, 2 containers, 2 proxies, 2 processes, 1 upstream, 1 custom, 153 series",
       "selection": [
+        {
+          "display_name": "mongo · mongo:9216",
+          "labels": {
+            "kind": "database",
+            "job": "mongo",
+            "instance": "mongo:9216"
+          },
+          "count": 13,
+          "unit": "series",
+          "families": [
+            "database"
+          ]
+        },
         {
           "display_name": "redis · redis://redis-replica:6379",
           "labels": {
@@ -4331,7 +4610,7 @@
           ]
         }
       ],
-      "selection_total": 36,
+      "selection_total": 37,
       "samples": [
         {
           "project": "shop",
@@ -4367,8 +4646,8 @@
         {
           "part": "project=\"shop\"",
           "field": "matcher",
-          "matched": 140,
-          "matched_without": 140,
+          "matched": 153,
+          "matched_without": 153,
           "unit": "series",
           "available": [
             "shop"
@@ -4425,6 +4704,19 @@
         "sum by (job, instance) (rate(redis_keyspace_hits_total{project=\"shop\"}[5m])) + sum by (job, instance) (rate(redis_keyspace_misses_total{project=\"shop\"}[5m]))",
         "sum by (job, instance) (rate(redis_keyspace_misses_total{project=\"shop\"}[5m]))",
         "1 - min by (job, instance) (redis_master_link_up{project=\"shop\"})",
+        "1 - max by (job, instance) (mongodb_up{project=\"shop\"})",
+        "max by (job, instance) (mongodb_ss_connections{project=\"shop\", conn_type=\"current\"}) / (max by (job, instance) (mongodb_ss_connections{project=\"shop\", conn_type=\"current\"}) + max by (job, instance) (mongodb_ss_connections{project=\"shop\", conn_type=\"available\"}) > 0)",
+        "sum by (job, instance) (increase(mongodb_ss_connections{project=\"shop\", conn_type=\"rejected\"}[5m]))",
+        "sum by (job, instance) (rate(mongodb_ss_opcounters{project=\"shop\"}[5m]))",
+        "sum by (job, instance) (rate(mongodb_ss_opLatencies_latency{project=\"shop\", op_type=~\"reads|writes|commands\"}[5m])) / (sum by (job, instance) (rate(mongodb_ss_opLatencies_ops{project=\"shop\", op_type=~\"reads|writes|commands\"}[5m])) > 0) / 1000000",
+        "max by (job, instance) (mongodb_ss_wt_cache_bytes_currently_in_the_cache{project=\"shop\"}) / max by (job, instance) (mongodb_ss_wt_cache_maximum_bytes_configured{project=\"shop\"} > 0)",
+        "max by (job, instance) (mongodb_ss_wt_cache_tracked_dirty_bytes_in_the_cache{project=\"shop\"}) / max by (job, instance) (mongodb_ss_wt_cache_maximum_bytes_configured{project=\"shop\"} > 0)",
+        "max by (job, instance) (max_over_time(mongodb_ss_globalLock_currentQueue{project=\"shop\", count_type=\"total\"}[5m]))",
+        "sum by (job, instance) (rate(mongodb_ss_metrics_operation_writeConflicts{project=\"shop\"}[5m]))",
+        "sum by (job, instance) (increase(mongodb_ss_asserts{project=\"shop\", assert_type=~\"regular|warning|msg|tripwire\"}[5m]))",
+        "sum by (job, instance) (increase(mongodb_ss_metrics_cursor_timedOut{project=\"shop\"}[5m]))",
+        "sum by (job, instance) (rate(mongodb_ss_opcounters{project=\"shop\", legacy_op_type=\"query\"}[5m]))",
+        "sum by (job, instance) (rate(mongodb_ss_metrics_queryExecutor_collectionScans_nonTailable{project=\"shop\"}[5m]))",
         "max by (job, instance) (max_over_time(nodejs_eventloop_lag_p99_seconds{project=\"shop\"}[5m]))",
         "sum by (job, instance) (avg_over_time(nodejs_heap_size_used_bytes{project=\"shop\"}[5m]))",
         "sum by (job, instance) (rate(nodejs_gc_duration_seconds_sum{project=\"shop\"}[5m]))",
@@ -4492,8 +4784,8 @@
   ],
   "evidence": [
     {
-      "evidence_id": "evd_ca65787a709cf105",
-      "finding_id": "fnd_40c69a4b8e55f6e0",
+      "evidence_id": "evd_ae1320327407db80",
+      "finding_id": "fnd_26e009e5aa533f3d",
       "series": {
         "series_id": "ser_f310787fa4200236",
         "family": "custom",
@@ -5010,8 +5302,8 @@
       "threshold_label": null
     },
     {
-      "evidence_id": "evd_d3bd50de72835edc",
-      "finding_id": "fnd_f07fc3689d4a6e28",
+      "evidence_id": "evd_7c24880ea13cabfa",
+      "finding_id": "fnd_9897bc92cbd795db",
       "series": {
         "series_id": "ser_f5978005d3905001",
         "family": "custom",
@@ -5540,14 +5832,14 @@
     },
     "evaluations": [
       {
-        "finding_id": "fnd_f07fc3689d4a6e28",
+        "finding_id": "fnd_9897bc92cbd795db",
         "state": "evaluated",
         "window": {
           "start": "2026-09-30T04:05:00Z",
           "end": "2026-09-30T09:05:00Z"
         },
-        "candidates": 2,
-        "evaluated": 2,
+        "candidates": 1,
+        "evaluated": 1,
         "retained": 1,
         "omitted": 0,
         "not_evaluated": 0,
@@ -5556,14 +5848,14 @@
         "reasons": []
       },
       {
-        "finding_id": "fnd_40c69a4b8e55f6e0",
+        "finding_id": "fnd_26e009e5aa533f3d",
         "state": "evaluated",
         "window": {
           "start": "2026-09-30T04:05:00Z",
           "end": "2026-09-30T09:05:00Z"
         },
-        "candidates": 2,
-        "evaluated": 2,
+        "candidates": 1,
+        "evaluated": 1,
         "retained": 1,
         "omitted": 0,
         "not_evaluated": 0,
@@ -5574,8 +5866,8 @@
     ],
     "comparisons": [
       {
-        "comparison_id": "cmp_62d4420bcec7b97c",
-        "finding_id": "fnd_f07fc3689d4a6e28",
+        "comparison_id": "cmp_b481decefb428b2a",
+        "finding_id": "fnd_9897bc92cbd795db",
         "rank": 1,
         "anchor": {
           "source": "prometheus",
@@ -5591,8 +5883,8 @@
             }
           },
           "unit": "count",
-          "finding_id": "fnd_f07fc3689d4a6e28",
-          "chart_id": "rch_b36cd2c6b00aeea4"
+          "finding_id": "fnd_9897bc92cbd795db",
+          "chart_id": "rch_968e557e4f8ce405"
         },
         "candidate": {
           "source": "prometheus",
@@ -5608,8 +5900,8 @@
             }
           },
           "unit": "per_second",
-          "finding_id": "fnd_40c69a4b8e55f6e0",
-          "chart_id": "rch_6fea8d01ee46dbff"
+          "finding_id": "fnd_26e009e5aa533f3d",
+          "chart_id": "rch_f4bd7339e5c78905"
         },
         "selection": "Same resource; deviations move together (r = +1.00).",
         "association": "same_entity",
@@ -5639,8 +5931,8 @@
         ]
       },
       {
-        "comparison_id": "cmp_be3522576fed246b",
-        "finding_id": "fnd_40c69a4b8e55f6e0",
+        "comparison_id": "cmp_6696f9afe5cda1e1",
+        "finding_id": "fnd_26e009e5aa533f3d",
         "rank": 1,
         "anchor": {
           "source": "prometheus",
@@ -5656,8 +5948,8 @@
             }
           },
           "unit": "per_second",
-          "finding_id": "fnd_40c69a4b8e55f6e0",
-          "chart_id": "rch_6fea8d01ee46dbff"
+          "finding_id": "fnd_26e009e5aa533f3d",
+          "chart_id": "rch_f4bd7339e5c78905"
         },
         "candidate": {
           "source": "prometheus",
@@ -5673,8 +5965,8 @@
             }
           },
           "unit": "count",
-          "finding_id": "fnd_f07fc3689d4a6e28",
-          "chart_id": "rch_b36cd2c6b00aeea4"
+          "finding_id": "fnd_9897bc92cbd795db",
+          "chart_id": "rch_968e557e4f8ce405"
         },
         "selection": "Same resource; deviations move together (r = +1.00).",
         "association": "same_entity",
@@ -5706,344 +5998,7 @@
     ],
     "charts": [
       {
-        "chart_id": "rch_6fea8d01ee46dbff",
-        "series": {
-          "series_id": "ser_f310787fa4200236",
-          "family": "custom",
-          "signal": "custom_checkout_failures",
-          "entity": {
-            "kind": "custom",
-            "key": "custom|job=checkout-api",
-            "display_name": "checkout-api",
-            "labels": {
-              "job": "checkout-api"
-            }
-          },
-          "labels": {
-            "project": "shop",
-            "job": "checkout-api"
-          },
-          "unit": "per_second",
-          "query": "sum by (job) (rate(shop_orders_failed_total{project=\"shop\"}[5m]))",
-          "step_seconds": 300,
-          "start": "2026-09-30T04:05:00Z",
-          "values": [
-            10.207,
-            10.297,
-            10.07,
-            10.395,
-            10.226,
-            10.066,
-            10.2,
-            10.456,
-            10.327,
-            9.9268,
-            10.191,
-            10.19,
-            10.349,
-            10.2,
-            10.079,
-            10.442,
-            10.028,
-            10.203,
-            10.149,
-            10.239,
-            10.2,
-            10.153,
-            9.8892,
-            10.033,
-            40.0,
-            40.0,
-            40.0,
-            40.0,
-            40.0,
-            40.0,
-            40.0,
-            40.0,
-            40.0,
-            40.0,
-            40.0,
-            40.0,
-            9.8554,
-            9.8707,
-            9.7972,
-            9.9764,
-            9.7751,
-            9.8801,
-            9.9924,
-            9.7613,
-            9.8948,
-            9.7861,
-            9.9623,
-            9.8971,
-            9.7249,
-            9.7558,
-            9.7755,
-            9.6167,
-            9.7476,
-            9.603,
-            9.8867,
-            9.8095,
-            9.749,
-            9.5976,
-            9.6312,
-            9.6757
-          ],
-          "coverage": 1.0,
-          "sample_interval": null,
-          "alert_instances": []
-        },
-        "expected": [
-          10.306,
-          10.297,
-          10.282,
-          10.274,
-          10.26,
-          10.25,
-          10.24,
-          10.227,
-          10.215,
-          10.21,
-          10.199,
-          10.192,
-          10.186,
-          10.177,
-          10.156,
-          10.151,
-          10.143,
-          10.131,
-          10.122,
-          10.111,
-          10.105,
-          10.094,
-          10.085,
-          10.079,
-          10.062,
-          10.049,
-          10.037,
-          10.022,
-          10.006,
-          9.9959,
-          9.9829,
-          9.9745,
-          9.9647,
-          9.9565,
-          9.944,
-          9.9267,
-          9.9138,
-          9.903,
-          9.893,
-          9.8868,
-          9.8671,
-          9.8603,
-          9.8486,
-          9.8322,
-          9.8223,
-          9.8186,
-          9.8117,
-          9.8011,
-          9.7884,
-          9.7784,
-          9.7716,
-          9.7614,
-          9.7536,
-          9.7495,
-          9.7407,
-          9.7314,
-          9.7234,
-          9.7143,
-          9.7093,
-          9.6986
-        ],
-        "lower": [
-          8.2448,
-          8.2376,
-          8.2259,
-          8.2189,
-          8.208,
-          8.2004,
-          8.192,
-          8.1816,
-          8.1722,
-          8.168,
-          8.1589,
-          8.1537,
-          8.1488,
-          8.1416,
-          8.1252,
-          8.1207,
-          8.1142,
-          8.1048,
-          8.0979,
-          8.0886,
-          8.0838,
-          8.0755,
-          8.0681,
-          8.0629,
-          8.05,
-          8.0396,
-          8.0296,
-          8.0175,
-          8.0051,
-          7.9967,
-          7.9863,
-          7.9796,
-          7.9718,
-          7.9652,
-          7.9552,
-          7.9413,
-          7.931,
-          7.9224,
-          7.9144,
-          7.9094,
-          7.8937,
-          7.8882,
-          7.8789,
-          7.8658,
-          7.8578,
-          7.8549,
-          7.8494,
-          7.8408,
-          7.8307,
-          7.8227,
-          7.8173,
-          7.8091,
-          7.8029,
-          7.7996,
-          7.7926,
-          7.7851,
-          7.7787,
-          7.7715,
-          7.7674,
-          7.7589
-        ],
-        "upper": [
-          12.367,
-          12.356,
-          12.339,
-          12.328,
-          12.312,
-          12.301,
-          12.288,
-          12.272,
-          12.258,
-          12.252,
-          12.238,
-          12.231,
-          12.223,
-          12.212,
-          12.188,
-          12.181,
-          12.171,
-          12.157,
-          12.147,
-          12.133,
-          12.126,
-          12.113,
-          12.102,
-          12.094,
-          12.075,
-          12.059,
-          12.044,
-          12.026,
-          12.008,
-          11.995,
-          11.979,
-          11.969,
-          11.958,
-          11.948,
-          11.933,
-          11.912,
-          11.897,
-          11.884,
-          11.872,
-          11.864,
-          11.841,
-          11.832,
-          11.818,
-          11.799,
-          11.787,
-          11.782,
-          11.774,
-          11.761,
-          11.746,
-          11.734,
-          11.726,
-          11.714,
-          11.704,
-          11.699,
-          11.689,
-          11.678,
-          11.668,
-          11.657,
-          11.651,
-          11.638
-        ],
-        "deviation": [
-          -0.193,
-          0.0,
-          -0.412,
-          0.235,
-          -0.067,
-          -0.359,
-          -0.079,
-          0.449,
-          0.219,
-          -0.555,
-          -0.015,
-          -0.004,
-          0.32,
-          0.045,
-          -0.153,
-          0.573,
-          -0.227,
-          0.142,
-          0.052,
-          0.255,
-          0.189,
-          0.117,
-          -0.388,
-          -0.091,
-          10.0,
-          10.0,
-          10.0,
-          10.0,
-          10.0,
-          10.0,
-          10.0,
-          10.0,
-          10.0,
-          10.0,
-          10.0,
-          10.0,
-          -0.118,
-          -0.065,
-          -0.194,
-          0.181,
-          -0.187,
-          0.04,
-          0.292,
-          -0.144,
-          0.148,
-          -0.066,
-          0.307,
-          0.196,
-          -0.13,
-          -0.046,
-          0.008,
-          -0.297,
-          -0.012,
-          -0.301,
-          0.3,
-          0.161,
-          0.053,
-          -0.24,
-          -0.161,
-          -0.047
-        ]
-      },
-      {
-        "chart_id": "rch_b36cd2c6b00aeea4",
+        "chart_id": "rch_968e557e4f8ce405",
         "series": {
           "series_id": "ser_f5978005d3905001",
           "family": "custom",
@@ -6377,6 +6332,343 @@
           0.213,
           0.04,
           0.34
+        ]
+      },
+      {
+        "chart_id": "rch_f4bd7339e5c78905",
+        "series": {
+          "series_id": "ser_f310787fa4200236",
+          "family": "custom",
+          "signal": "custom_checkout_failures",
+          "entity": {
+            "kind": "custom",
+            "key": "custom|job=checkout-api",
+            "display_name": "checkout-api",
+            "labels": {
+              "job": "checkout-api"
+            }
+          },
+          "labels": {
+            "project": "shop",
+            "job": "checkout-api"
+          },
+          "unit": "per_second",
+          "query": "sum by (job) (rate(shop_orders_failed_total{project=\"shop\"}[5m]))",
+          "step_seconds": 300,
+          "start": "2026-09-30T04:05:00Z",
+          "values": [
+            10.207,
+            10.297,
+            10.07,
+            10.395,
+            10.226,
+            10.066,
+            10.2,
+            10.456,
+            10.327,
+            9.9268,
+            10.191,
+            10.19,
+            10.349,
+            10.2,
+            10.079,
+            10.442,
+            10.028,
+            10.203,
+            10.149,
+            10.239,
+            10.2,
+            10.153,
+            9.8892,
+            10.033,
+            40.0,
+            40.0,
+            40.0,
+            40.0,
+            40.0,
+            40.0,
+            40.0,
+            40.0,
+            40.0,
+            40.0,
+            40.0,
+            40.0,
+            9.8554,
+            9.8707,
+            9.7972,
+            9.9764,
+            9.7751,
+            9.8801,
+            9.9924,
+            9.7613,
+            9.8948,
+            9.7861,
+            9.9623,
+            9.8971,
+            9.7249,
+            9.7558,
+            9.7755,
+            9.6167,
+            9.7476,
+            9.603,
+            9.8867,
+            9.8095,
+            9.749,
+            9.5976,
+            9.6312,
+            9.6757
+          ],
+          "coverage": 1.0,
+          "sample_interval": null,
+          "alert_instances": []
+        },
+        "expected": [
+          10.306,
+          10.297,
+          10.282,
+          10.274,
+          10.26,
+          10.25,
+          10.24,
+          10.227,
+          10.215,
+          10.21,
+          10.199,
+          10.192,
+          10.186,
+          10.177,
+          10.156,
+          10.151,
+          10.143,
+          10.131,
+          10.122,
+          10.111,
+          10.105,
+          10.094,
+          10.085,
+          10.079,
+          10.062,
+          10.049,
+          10.037,
+          10.022,
+          10.006,
+          9.9959,
+          9.9829,
+          9.9745,
+          9.9647,
+          9.9565,
+          9.944,
+          9.9267,
+          9.9138,
+          9.903,
+          9.893,
+          9.8868,
+          9.8671,
+          9.8603,
+          9.8486,
+          9.8322,
+          9.8223,
+          9.8186,
+          9.8117,
+          9.8011,
+          9.7884,
+          9.7784,
+          9.7716,
+          9.7614,
+          9.7536,
+          9.7495,
+          9.7407,
+          9.7314,
+          9.7234,
+          9.7143,
+          9.7093,
+          9.6986
+        ],
+        "lower": [
+          8.2448,
+          8.2376,
+          8.2259,
+          8.2189,
+          8.208,
+          8.2004,
+          8.192,
+          8.1816,
+          8.1722,
+          8.168,
+          8.1589,
+          8.1537,
+          8.1488,
+          8.1416,
+          8.1252,
+          8.1207,
+          8.1142,
+          8.1048,
+          8.0979,
+          8.0886,
+          8.0838,
+          8.0755,
+          8.0681,
+          8.0629,
+          8.05,
+          8.0396,
+          8.0296,
+          8.0175,
+          8.0051,
+          7.9967,
+          7.9863,
+          7.9796,
+          7.9718,
+          7.9652,
+          7.9552,
+          7.9413,
+          7.931,
+          7.9224,
+          7.9144,
+          7.9094,
+          7.8937,
+          7.8882,
+          7.8789,
+          7.8658,
+          7.8578,
+          7.8549,
+          7.8494,
+          7.8408,
+          7.8307,
+          7.8227,
+          7.8173,
+          7.8091,
+          7.8029,
+          7.7996,
+          7.7926,
+          7.7851,
+          7.7787,
+          7.7715,
+          7.7674,
+          7.7589
+        ],
+        "upper": [
+          12.367,
+          12.356,
+          12.339,
+          12.328,
+          12.312,
+          12.301,
+          12.288,
+          12.272,
+          12.258,
+          12.252,
+          12.238,
+          12.231,
+          12.223,
+          12.212,
+          12.188,
+          12.181,
+          12.171,
+          12.157,
+          12.147,
+          12.133,
+          12.126,
+          12.113,
+          12.102,
+          12.094,
+          12.075,
+          12.059,
+          12.044,
+          12.026,
+          12.008,
+          11.995,
+          11.979,
+          11.969,
+          11.958,
+          11.948,
+          11.933,
+          11.912,
+          11.897,
+          11.884,
+          11.872,
+          11.864,
+          11.841,
+          11.832,
+          11.818,
+          11.799,
+          11.787,
+          11.782,
+          11.774,
+          11.761,
+          11.746,
+          11.734,
+          11.726,
+          11.714,
+          11.704,
+          11.699,
+          11.689,
+          11.678,
+          11.668,
+          11.657,
+          11.651,
+          11.638
+        ],
+        "deviation": [
+          -0.193,
+          0.0,
+          -0.412,
+          0.235,
+          -0.067,
+          -0.359,
+          -0.079,
+          0.449,
+          0.219,
+          -0.555,
+          -0.015,
+          -0.004,
+          0.32,
+          0.045,
+          -0.153,
+          0.573,
+          -0.227,
+          0.142,
+          0.052,
+          0.255,
+          0.189,
+          0.117,
+          -0.388,
+          -0.091,
+          10.0,
+          10.0,
+          10.0,
+          10.0,
+          10.0,
+          10.0,
+          10.0,
+          10.0,
+          10.0,
+          10.0,
+          10.0,
+          10.0,
+          -0.118,
+          -0.065,
+          -0.194,
+          0.181,
+          -0.187,
+          0.04,
+          0.292,
+          -0.144,
+          0.148,
+          -0.066,
+          0.307,
+          0.196,
+          -0.13,
+          -0.046,
+          0.008,
+          -0.297,
+          -0.012,
+          -0.301,
+          0.3,
+          0.161,
+          0.053,
+          -0.24,
+          -0.161,
+          -0.047
         ]
       }
     ]

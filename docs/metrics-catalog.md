@@ -1,6 +1,6 @@
 # Metrics catalog (T004)
 
-The catalog is `catalog-2026.11.05` in `backend/app/sources/prometheus/catalog/` (one module per source; `__init__.py` assembles `CATALOG`). It holds one scoped query template per signal and is collected by `PrometheusMetricsSource` (`backend/app/sources/prometheus/source.py`) through the bounded client (`backend/app/sources/prometheus/client.py`).
+The catalog is `catalog-2026.12.18` in `backend/app/sources/prometheus/catalog/` (one module per source; `__init__.py` assembles `CATALOG`). It holds one scoped query template per signal and is collected by `PrometheusMetricsSource` (`backend/app/sources/prometheus/source.py`) through the bounded client (`backend/app/sources/prometheus/client.py`).
 
 ## Scope enforcement
 
@@ -150,6 +150,36 @@ Notes and limitations:
 - Command latency is server-side execution time only (no network, no time blocked in `BLPOP` and friends), averaged over all commands; a burst of slow commands (`KEYS`, large `SMEMBERS`) moves it. `CONFIG RESETSTAT` resets the counters, which `rate` handles.
 - The RDB/AOF status stays `err` until the next successful save or write, so a failing disk is reported for as long as it fails. With the default `stop-writes-on-bgsave-error yes`, the master also rejects writes meanwhile.
 - Not covered: replication offset lag (redis_exporter exports per-replica offsets on the master, not a lag in seconds), blocked clients (normal for queue consumers), Cluster and Sentinel state, slowlog, and per-command latency.
+
+### MongoDB
+
+Source: [percona/mongodb_exporter](https://github.com/percona/mongodb_exporter) (v0.40+), with its native `serverStatus` names (`mongodb_ss_*`); compatibility mode (`--compatible-mode`, the old `mongodb_mongod_*` names) is not needed, and `--collect-all` adds nothing the catalog uses. All series are kind `database` with identity `job, instance`; `instance` is one mongod (one exporter per mongod). Every signal is server-wide.
+
+| Signal | Source metric(s) |
+| --- | --- |
+| `mongo_down` | `1 − mongodb_up` |
+| `mongo_connections_used_ratio` | `mongodb_ss_connections{conn_type="current"} / (current + conn_type="available")` |
+| `mongo_connections_rejected` | `increase(mongodb_ss_connections{conn_type="rejected"})` per step (MongoDB 8+) |
+| `mongo_operations` | `rate(mongodb_ss_opcounters)` over all `legacy_op_type` |
+| `mongo_op_latency_mean` | `Σ rate(mongodb_ss_opLatencies_latency) / Σ rate(mongodb_ss_opLatencies_ops)` for `op_type` reads, writes and commands, µs → s |
+| `mongo_cache_used_ratio` | `mongodb_ss_wt_cache_bytes_currently_in_the_cache / mongodb_ss_wt_cache_maximum_bytes_configured` |
+| `mongo_cache_dirty_ratio` | `mongodb_ss_wt_cache_tracked_dirty_bytes_in_the_cache / mongodb_ss_wt_cache_maximum_bytes_configured` |
+| `mongo_lock_queue` | `max_over_time(mongodb_ss_globalLock_currentQueue{count_type="total"})` |
+| `mongo_write_conflicts` | `rate(mongodb_ss_metrics_operation_writeConflicts)` |
+| `mongo_asserts` | `increase(mongodb_ss_asserts{assert_type=~"regular\|warning\|msg\|tripwire"})` per step |
+| `mongo_cursor_timeouts` | `increase(mongodb_ss_metrics_cursor_timedOut)` per step |
+| `mongo_queries` (operand) | `rate(mongodb_ss_opcounters{legacy_op_type="query"})` |
+| `mongo_collection_scans` (operand) | `rate(mongodb_ss_metrics_queryExecutor_collectionScans_nonTailable)` |
+
+Notes and limitations:
+
+- The exporter exports serverStatus counters as gauges without a `_total` suffix; the catalog rates them before aggregation all the same, so restarts reset them harmlessly.
+- `available` is derived from `net.maxIncomingConnections` and the open-file limit, so on servers with a large limit the connection ratio stays near 0 and only rejections tell.
+- Latency is a mean over all operations (there is no histogram); transactions are left out because their latency spans the whole transaction. A burst of slow operations moves the mean less than a percentile would.
+- WiredTiger keeps the cache near 80 % on a busy server by design, so cache fill has only a 95 % heuristic (where application threads start evicting) on top of the baseline.
+- The collection-scan share divides scans by find queries; aggregations count as commands but can scan too, so the share can exceed what find queries alone explain. Tailable scans (oplog, change streams) are excluded.
+- User assertions (duplicate keys, validation failures) are client errors counted by the million and are not analysed.
+- Not covered: replica sets (member state, optime lag, elections) and sharded clusters (`mongos`, balancer), per-database (`dbstats`) and per-collection (`collstats`, `indexstats`) metrics, the profiler's slow-query count, WiredTiger ticket queues (MongoDB 7+ only) and page faults.
 
 ### Node.js
 

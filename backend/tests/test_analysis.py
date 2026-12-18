@@ -552,6 +552,83 @@ async def test_redis_replica_link_down_is_a_shortfall() -> None:
     assert finding.title == "Replica disconnected from its master"
 
 
+async def test_mongo_cache_pressure_findings_relate_within_the_server() -> None:
+    result = await detect(Scenario(mongo_cache_pressure=True))
+    mongo = {f.signal: f for f in result.findings if f.entity.labels.get("job") == "mongo"}
+
+    assert set(mongo) == {
+        "database_cache_fill_ratio",
+        "database_cache_dirty_ratio",
+        "database_lock_queue",
+        "database_operation_latency",
+    }
+    assert {f.entity.display_name for f in mongo.values()} == {"mongo · mongo:9216"}
+
+    cache = mongo["database_cache_fill_ratio"]
+    others = {f.finding_id for s, f in mongo.items() if s != "database_cache_fill_ratio"}
+    assert others <= set(cache.related_finding_ids)
+    assert mongo["database_lock_queue"].severity in {Severity.LOW, Severity.MEDIUM}
+
+
+async def test_mongo_is_quiet_when_healthy() -> None:
+    result = await detect(Scenario())
+
+    assert not [f for f in result.findings if f.entity.labels.get("job") == "mongo"]
+
+
+def test_mongo_signals_map_to_database_rules() -> None:
+    builder = _SeriesBuilder(SCOPE, WINDOWS)
+    server = {"job": "mongo", "instance": "10.0.1.16:9216"}
+    for signal in (
+        "mongo_down",
+        "mongo_connections_used_ratio",
+        "mongo_connections_rejected",
+        "mongo_operations",
+        "mongo_op_latency_mean",
+        "mongo_cache_used_ratio",
+        "mongo_cache_dirty_ratio",
+        "mongo_lock_queue",
+        "mongo_write_conflicts",
+        "mongo_asserts",
+        "mongo_cursor_timeouts",
+        "mongo_queries",
+        "mongo_collection_scans",
+    ):
+        builder.add(signal, server, np.full(N, 1.0))
+
+    rules = sorted(s.rule.name for s in derive(builder.series, STEP_SECONDS, 30))
+
+    assert rules == [  # the query count only guards the collection-scan share
+        "database_asserts",
+        "database_cache_dirty_ratio",
+        "database_cache_fill_ratio",
+        "database_collection_scan_ratio",
+        "database_connections_ratio",
+        "database_connections_refused",
+        "database_cursor_timeouts",
+        "database_down",
+        "database_lock_queue",
+        "database_operation_latency",
+        "database_operation_rate",
+        "database_write_conflicts",
+    ]
+
+
+async def test_mongo_server_assertion_is_an_event() -> None:
+    caps, col = await collect("healthy")
+
+    builder = _SeriesBuilder(SCOPE, WINDOWS)
+    asserts = np.zeros(N)
+    asserts[N - 20] = 3.0
+    builder.add("mongo_asserts", {"job": "mongo", "instance": "mongo-2:9216"}, asserts)
+    col = col.model_copy(update={"series": [*col.series, *builder.series]})
+
+    result = RobustDetector().detect(REQUEST, WINDOWS, caps, col, CONFIG)
+    [finding] = by_signal(result, "database_asserts")
+
+    assert finding.title == "MongoDB raised server assertions"
+
+
 async def test_nodejs_event_loop_block_findings_relate_within_the_process() -> None:
     result = await detect(Scenario(nodejs_event_loop_block=True))
     node = {f.signal: f for f in result.findings if f.entity.labels.get("job") == "storefront"}

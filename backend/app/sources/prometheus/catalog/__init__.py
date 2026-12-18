@@ -18,6 +18,7 @@ from app.sources.prometheus.catalog.container import CONTAINER_CATALOG
 from app.sources.prometheus.catalog.golang import GO_CATALOG
 from app.sources.prometheus.catalog.host import HOST_CATALOG
 from app.sources.prometheus.catalog.meilisearch import MEILISEARCH_CATALOG
+from app.sources.prometheus.catalog.mongodb import MONGODB_CATALOG
 from app.sources.prometheus.catalog.mysql import MYSQL_CATALOG
 from app.sources.prometheus.catalog.nodejs import NODEJS_CATALOG
 from app.sources.prometheus.catalog.postgres import POSTGRES_CATALOG
@@ -38,7 +39,7 @@ __all__ = [
     "SignalDef",
 ]
 
-CATALOG_VERSION = "catalog-2026.11.05"
+CATALOG_VERSION = "catalog-2026.12.18"
 
 CATALOG: tuple[SignalDef, ...] = (
     *HOST_CATALOG,
@@ -48,6 +49,7 @@ CATALOG: tuple[SignalDef, ...] = (
     *POSTGRES_CATALOG,
     *MYSQL_CATALOG,
     *REDIS_CATALOG,
+    *MONGODB_CATALOG,
     *NODEJS_CATALOG,
     *GO_CATALOG,
     *SEAWEEDFS_CATALOG,

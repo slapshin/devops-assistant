@@ -143,7 +143,7 @@ Error codes: `validation_error` (422), `project_not_found` (404), `project_name_
 
 **Report schema version:** `schema_version: "1.0"`. Minor bumps add optional fields; major bumps require a reader migration. Readers must open every saved major version they claim to support, or return `report_unavailable` with `code=schema_unsupported` — never a crash.
 
-## 5. Numerical policy (detector config `detectors-2026.11.05`)
+## 5. Numerical policy (detector config `detectors-2026.12.18`)
 
 All thresholds are **provisional diagnostic heuristics**, configurable through `DETECTOR_CONFIG_FILE`, and labelled in the UI as heuristics — never SLOs or SLO violations. Every report records `detector_version` and `config_hash`.
 
@@ -206,6 +206,17 @@ All thresholds are **provisional diagnostic heuristics**, configurable through `
 | Redis server | evicted keys (severity ≤ medium) | up | ×2 and ≥ +1/s | — |
 | Redis server | keyspace miss share (`misses / (hits + misses)`, volume-guarded at ≥ 30 lookups per step; severity ≤ medium) | up | ×1.5 and ≥ +10 pp | — |
 | Redis server | mean command latency (commandstats `usec / calls`, volume-guarded at ≥ 30 commands per step) | up | ×2 and ≥ +0.5 ms | — |
+| MongoDB server | unreachable (`mongodb_up = 0`); connections (`current / (current + available)`) | up | as PostgreSQL | as PostgreSQL |
+| MongoDB server | rejected connections (`connections.rejected`, MongoDB 8+) | up | — | any rejection in a step (event rule, 2 points) |
+| MongoDB server | operation rate (opcounters; severity ≤ medium) | both | ×2 or ÷2 and ≥ 5 ops/s change | — |
+| MongoDB server | mean operation latency (opLatencies of reads, writes and commands, `Σ latency / Σ ops`; volume-guarded at ≥ 30 operations per step). A mean, not a percentile: there is no histogram. | up | ×2 and ≥ +1 ms | — |
+| MongoDB server | WiredTiger cache fill (bytes in cache / configured size). Eviction keeps it near 80 % by design; at 95 % application threads evict. | up | +10 pp | ≥ 95 % for ≥ 5 min |
+| MongoDB server | WiredTiger dirty cache (tracked dirty bytes / configured size; eviction targets 5 %, application threads write at 20 %) | up | ×2 and ≥ +2 pp | ≥ 10 % high, ≥ 20 % critical, for ≥ 5 min |
+| MongoDB server | operations queued for locks (`globalLock.currentQueue.total`, peak per step; severity ≤ medium) | up | ×3 and ≥ +5 | — |
+| MongoDB server | collection-scan share (non-tailable collection scans / queries, volume-guarded at ≥ 30 queries per step; severity ≤ medium) | up | ×1.5 and ≥ +5 pp | — |
+| MongoDB server | write conflicts (severity ≤ medium) | up | ×3 and ≥ +1/s | — |
+| MongoDB server | server assertions (regular, warning, msg, tripwire; user asserts are client errors and excluded) | up | — | any assertion in a step (event rule, 2 points) |
+| MongoDB server | cursors closed by the idle timeout (severity ≤ medium) | up | — | any timeout in a step (event rule, 1 point) |
 | Node.js process | event loop lag p99 (worst per-scrape p99 in the step) | up | ×2 and ≥ +50 ms | ≥ 500 ms for ≥ 15 min |
 | Node.js process | heap in use (step average; severity ≤ medium) | up | ×1.25 and ≥ +50 MiB | — |
 | Node.js process | time in garbage collection (`rate(nodejs_gc_duration_seconds_sum)`) | up | +5 pp | ≥ 25 % for ≥ 15 min |

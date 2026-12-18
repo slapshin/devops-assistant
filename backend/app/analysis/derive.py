@@ -64,6 +64,15 @@ DIRECT: dict[str, str] = {
     "redis_evictions": "database_evictions",
     "redis_replica_link_down": "database_replica_link_down",
     "redis_persistence_failed": "database_persistence_failed",
+    "mongo_down": "database_down",
+    "mongo_connections_used_ratio": "database_connections_ratio",
+    "mongo_connections_rejected": "database_connections_refused",
+    "mongo_cache_used_ratio": "database_cache_fill_ratio",
+    "mongo_cache_dirty_ratio": "database_cache_dirty_ratio",
+    "mongo_lock_queue": "database_lock_queue",
+    "mongo_write_conflicts": "database_write_conflicts",
+    "mongo_asserts": "database_asserts",
+    "mongo_cursor_timeouts": "database_cursor_timeouts",
     "nodejs_eventloop_lag": "nodejs_eventloop_lag",
     "nodejs_heap_used": "nodejs_heap_used",
     "nodejs_gc_time_ratio": "nodejs_gc_time_ratio",
@@ -238,6 +247,19 @@ _TRAFFIC_SPECS = (
         traffic_signal="redis_keyspace_lookups",
         rate_rule=None,
         error_ratios=(("redis_keyspace_misses", "database_cache_miss_ratio"),),
+    ),
+    # MongoDB operation rate with the opLatencies mean latency, guarded by the operation volume.
+    _TrafficSpec(
+        traffic_signal="mongo_operations",
+        rate_rule="database_operation_rate",
+        quantile_signal="mongo_op_latency_mean",
+        quantile_rule="database_operation_latency",
+    ),
+    # Share of queries that scanned a whole collection; the query count only guards the share.
+    _TrafficSpec(
+        traffic_signal="mongo_queries",
+        rate_rule=None,
+        error_ratios=(("mongo_collection_scans", "database_collection_scan_ratio"),),
     ),
     # Cloudflare edge: 5xx, origin 52x and cache hits as shares of all requests.
     _TrafficSpec(

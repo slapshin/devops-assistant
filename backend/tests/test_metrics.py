@@ -270,7 +270,8 @@ def test_counters_are_rated_before_aggregation(defn: Any) -> None:
         assert query[: m.start()].rstrip().endswith(("rate(", "increase(")), query
 
 
-# Proxy, PostgreSQL, MySQL, SeaweedFS and Meilisearch counters without a conventional suffix.
+# Proxy, PostgreSQL, MySQL, MongoDB, SeaweedFS and Meilisearch counters without a conventional
+# suffix.
 UNSUFFIXED_COUNTERS = (
     "angie_http_server_zones_responses",
     "angie_connections_dropped",
@@ -284,6 +285,13 @@ UNSUFFIXED_COUNTERS = (
     "mysql_global_status_slow_queries",
     "mysql_global_status_innodb_row_lock_waits",
     "mysql_global_status_created_tmp_disk_tables",
+    "mongodb_ss_opcounters",
+    "mongodb_ss_opLatencies_latency",
+    "mongodb_ss_opLatencies_ops",
+    "mongodb_ss_asserts",
+    "mongodb_ss_metrics_queryExecutor_collectionScans_nonTailable",
+    "mongodb_ss_metrics_operation_writeConflicts",
+    "mongodb_ss_metrics_cursor_timedOut",
     "SeaweedFS_master_pick_for_write_error",
     "meilisearch_degraded_search_requests",
 )
@@ -361,6 +369,57 @@ def test_redis_entity_names() -> None:
     )
 
     assert server.display_name == "redis · redis://cache1:6379"
+    assert server.kind is EntityKind.DATABASE
+
+
+def test_mongo_uses_native_metric_names_only() -> None:
+    metrics = {m for d in CATALOG if d.signal.startswith("mongo_") for m in d.required_metrics}
+
+    assert metrics
+    assert all(m == "mongodb_up" or m.startswith("mongodb_ss_") for m in metrics)
+
+
+def test_mongo_rejected_connections_count_only_their_conn_type() -> None:
+    query = BY_SIGNAL["mongo_connections_rejected"].query.render(SCOPE)
+
+    assert query.startswith("sum by (job, instance) (increase(mongodb_ss_connections{")
+    assert 'conn_type="rejected"' in query
+
+
+def test_mongo_connection_ratio_is_against_current_plus_available() -> None:
+    query = BY_SIGNAL["mongo_connections_used_ratio"].query.render(SCOPE)
+
+    used, limit = query.split(" / ", 1)
+    assert 'conn_type="current"' in used
+    assert 'conn_type="current"' in limit and 'conn_type="available"' in limit
+    assert limit.endswith("> 0)")
+
+
+def test_mongo_mean_latency_skips_transactions_and_is_in_seconds() -> None:
+    query = BY_SIGNAL["mongo_op_latency_mean"].query.render(SCOPE)
+
+    assert query.count('op_type=~"reads|writes|commands"') == 2
+    assert query.endswith("/ 1000000")
+
+
+def test_mongo_asserts_exclude_user_asserts() -> None:
+    query = BY_SIGNAL["mongo_asserts"].query.render(SCOPE)
+
+    assert 'assert_type=~"regular|warning|msg|tripwire"' in query
+
+
+def test_mongo_collection_scans_skip_tailable_cursors() -> None:
+    scans = BY_SIGNAL["mongo_collection_scans"].query.render(SCOPE)
+    queries = BY_SIGNAL["mongo_queries"].query.render(SCOPE)
+
+    assert "collectionScans_nonTailable{" in scans
+    assert 'legacy_op_type="query"' in queries
+
+
+def test_mongo_entity_names() -> None:
+    server = entity_for(BY_SIGNAL["mongo_down"], {"job": "mongo", "instance": "10.0.1.16:9216"})
+
+    assert server.display_name == "mongo · 10.0.1.16:9216"
     assert server.kind is EntityKind.DATABASE
 
 
