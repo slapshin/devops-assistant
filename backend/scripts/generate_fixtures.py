@@ -20,7 +20,7 @@ from pathlib import Path
 
 from pydantic import BaseModel
 
-from app.ai.providers import FakeExplanationProvider
+from app.ai.providers import Explainer, FakeExplanationProvider
 from app.analysis.engine import RobustDetector, trend_summary
 from app.analysis.rules import RULES
 from app.domain.auth import BearerAuth, CredentialAuth, TokenAuth
@@ -1416,7 +1416,9 @@ def pipeline_report(opened: OpenedSource, scope: Scope, analysis_id: str) -> Ana
         async def open(self, scope: Scope) -> AsyncGenerator[list[OpenedSource]]:
             yield [opened]
 
-    pipeline = AnalysisPipeline(Sources(), RobustDetector(), config, FakeExplanationProvider())
+    pipeline = AnalysisPipeline(
+        Sources(), RobustDetector(), config, Explainer(FakeExplanationProvider())
+    )
     request = pipeline.request_for(scope, T)
     report = asyncio.run(pipeline.run(analysis_id, request, _NoProgress(), CancellationToken()))
     explanation = report.explanation

@@ -355,7 +355,7 @@ All queries are read-only (`/api/v1/query`, `/query_range`, `/series`, `/labels`
 Implemented in T006 (`backend/app/ai/`):
 - `OpenAIExplanationProvider` calls `responses.parse` with a strict JSON Schema, `store=False`, at most 2,000 output tokens, a 60 s timeout, and 1 SDK retry. The SDK's own `httpx2` stack is used; it is the only module importing `openai`.
 - `FakeExplanationProvider` is used for tests and demos.
-- `explain_findings` never raises. Every failure becomes `status=failed` with a reason: `timeout`, `rate_limited`, `authentication_failed`, `permission_denied`, `model_not_found`, `unavailable`, `refusal`, `incomplete: <reason>`, `invalid_output`, or `provider_error_<status>`. An overall 150 s guard applies.
+- `Explainer.explain` (`app/ai/providers.py`) never raises. Every failure becomes `status=failed` with a reason: `timeout`, `rate_limited`, `authentication_failed`, `permission_denied`, `model_not_found`, `unavailable`, `refusal`, `incomplete: <reason>`, `invalid_output`, or `provider_error_<status>`. An overall 150 s guard applies.
 - Label and title text is cleaned (control characters removed, URL credentials redacted, 200 characters per label). The instructions declare it untrusted data.
 
 - `ExplanationProvider` interface in the domain; `OpenAIExplanationProvider` is the only file importing `openai`.

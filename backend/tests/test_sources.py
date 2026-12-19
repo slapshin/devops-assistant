@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from app.ai.providers import FakeExplanationProvider
+from app.ai.providers import Explainer, FakeExplanationProvider
 from app.analysis.engine import RobustDetector
 from app.domain.common import SOURCE_FAMILIES, Scope, SourceKind
 from app.domain.detector_config import DetectorConfig
@@ -74,7 +74,7 @@ class Progress:
 def _pipeline(*sources: OpenedSource) -> tuple[AnalysisPipeline, AnalysisRequest]:
     config = DetectorConfig()
     pipeline = AnalysisPipeline(
-        StaticSources(*sources), RobustDetector(), config, FakeExplanationProvider()
+        StaticSources(*sources), RobustDetector(), config, Explainer(FakeExplanationProvider())
     )
     request = pipeline.request_for(make_scope(), END)
     return pipeline, request

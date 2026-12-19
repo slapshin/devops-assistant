@@ -12,7 +12,7 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from app.ai.providers import FakeExplanationProvider
+from app.ai.providers import Explainer, FakeExplanationProvider
 from app.analysis.engine import RobustDetector
 from app.domain.common import Scope, SignalFamily
 from app.domain.detector_config import DetectorConfig
@@ -381,7 +381,7 @@ async def test_pipeline_is_usable_without_the_web_framework() -> None:
         StaticSources(SyntheticMetricsSource("degraded")),
         RobustDetector(),
         config,
-        FakeExplanationProvider(),
+        Explainer(FakeExplanationProvider()),
     )
     end = datetime(2026, 9, 30, 10, 5, tzinfo=UTC)
     request = pipeline.request_for(make_scope(), end)
@@ -410,7 +410,10 @@ async def test_pipeline_is_usable_without_the_web_framework() -> None:
 
 async def test_pipeline_refuses_a_request_for_another_detector_config() -> None:
     pipeline = AnalysisPipeline(
-        StaticSources(SyntheticMetricsSource("healthy")), RobustDetector(), DetectorConfig(), None
+        StaticSources(SyntheticMetricsSource("healthy")),
+        RobustDetector(),
+        DetectorConfig(),
+        Explainer(None),
     )
     request = pipeline.request_for(make_scope(), datetime(2026, 9, 30, 10, 5, tzinfo=UTC))
     stale = request.model_copy(update={"config_hash": "0" * 12})
@@ -440,7 +443,7 @@ def run_pipeline(provider: Any = None) -> AnalysisReport:
         StaticSources(SyntheticMetricsSource("incident")),
         RobustDetector(),
         config,
-        provider,
+        Explainer(provider),
     )
     request = pipeline.request_for(make_scope(), datetime(2026, 9, 30, 10, 5, tzinfo=UTC))
 
