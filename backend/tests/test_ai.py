@@ -10,7 +10,7 @@ import pytest
 
 from app.ai.openai_adapter import OpenAIExplanationProvider
 from app.ai.prompt import INSTRUCTIONS, build_input, clean, render
-from app.ai.providers import FakeExplanationProvider, explain_findings, provider_from_settings
+from app.ai.providers import Explainer, FakeExplanationProvider
 from app.domain.common import TimeRange
 from app.domain.explanation import ExplanationStatus, Likelihood
 from app.domain.findings import Finding, SignalCoverage
@@ -77,10 +77,7 @@ def provider(handler: Callable[[httpx.Request], httpx.Response]) -> OpenAIExplan
 async def run(
     p: Any, findings: list[Finding] = FINDINGS, coverage: list[SignalCoverage] | None = None
 ) -> Any:
-    return await explain_findings(
-        p,
-        ExplanationStatus.DISABLED,
-        None,
+    return await Explainer(p).explain(
         SCOPE,
         DAY,
         findings,
@@ -215,23 +212,27 @@ async def test_no_findings_skips_the_provider() -> None:
 
 
 async def test_disabled_and_not_configured() -> None:
-    p, status, reason = provider_from_settings(load_settings(_env_file=None, ai_provider="none"))
-    assert p is None and status is ExplanationStatus.DISABLED
-
-    p, status, reason = provider_from_settings(
+    disabled = Explainer.from_settings(load_settings(_env_file=None, ai_provider="none"))
+    missing = Explainer.from_settings(
         load_settings(_env_file=None, ai_provider="openai", openai_api_key=None, openai_model=None)
     )
-    assert (
-        p is None
-        and status is ExplanationStatus.NOT_CONFIGURED
-        and "OPENAI_API_KEY" in (reason or "")
+
+    result = await missing.explain(SCOPE, DAY, FINDINGS, [])
+
+    assert disabled.provider is None and disabled.status is ExplanationStatus.DISABLED
+    assert missing.provider is None and missing.status is ExplanationStatus.NOT_CONFIGURED
+    assert result.status is ExplanationStatus.NOT_CONFIGURED
+    assert "OPENAI_API_KEY" in (result.reason or "")
+
+
+def test_fake_and_configured_explainers_start_pending() -> None:
+    fake = Explainer.from_settings(load_settings(_env_file=None, ai_provider="fake"))
+    openai = Explainer.from_settings(
+        load_settings(_env_file=None, ai_provider="openai", openai_api_key="sk-x", openai_model="m")
     )
 
-    result = await explain_findings(None, status, reason, SCOPE, DAY, FINDINGS, [])
-    assert result.status is ExplanationStatus.NOT_CONFIGURED
-
-    fake, status, _ = provider_from_settings(load_settings(_env_file=None, ai_provider="fake"))
-    assert isinstance(fake, FakeExplanationProvider) and status is ExplanationStatus.PENDING
+    assert isinstance(fake.provider, FakeExplanationProvider)
+    assert fake.status is ExplanationStatus.PENDING and openai.status is ExplanationStatus.PENDING
 
 
 async def test_fake_provider_satisfies_the_interface_and_validation() -> None:

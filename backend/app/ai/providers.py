@@ -1,4 +1,5 @@
-"""Provider selection, the fake provider, and the fault-tolerant explanation step."""
+"""The explanation step (``Explainer``): provider selection, the fake provider, and fault
+tolerance."""
 
 import asyncio
 import logging
@@ -99,63 +100,80 @@ def _fake_summary(explanation_input: ExplanationInput) -> str:
     )
 
 
-def provider_from_settings(
-    settings: Settings,
-) -> tuple[ExplanationProvider | None, ExplanationStatus, str | None]:
-    """Return (provider, status when no provider, reason)."""
-    if settings.ai_provider is AIProvider.NONE:
-        return None, ExplanationStatus.DISABLED, "AI_PROVIDER=none"
-    if settings.ai_provider is AIProvider.FAKE:
-        return FakeExplanationProvider(), ExplanationStatus.PENDING, None
-    if settings.openai_api_key is None or not settings.openai_model:
-        return None, ExplanationStatus.NOT_CONFIGURED, settings.explanation_hint
+class Explainer:
+    """The explanation step of an analysis: an AI provider, or why there is none.
 
-    return (
-        OpenAIExplanationProvider(
+    ``explain`` never raises: a missing provider, no findings, a timeout, a provider error or
+    an invalid answer each become an explanation status, so AI never changes a job's state.
+    """
+
+    def __init__(
+        self,
+        provider: ExplanationProvider | None,
+        unavailable: ExplanationStatus = ExplanationStatus.DISABLED,
+        reason: str | None = None,
+    ) -> None:
+        """``unavailable`` and ``reason`` are reported when ``provider`` is None."""
+        self.provider = provider
+        self.unavailable = unavailable
+        self.reason = reason
+
+    @classmethod
+    def from_settings(cls, settings: Settings) -> Explainer:
+        status = settings.explanation_status
+        if settings.ai_provider is AIProvider.NONE:
+            return cls(None, status, "AI_PROVIDER=none")
+        if settings.ai_provider is AIProvider.FAKE:
+            return cls(FakeExplanationProvider())
+        if settings.openai_api_key is None or not settings.openai_model:
+            return cls(None, status, settings.explanation_hint)
+        provider = OpenAIExplanationProvider(
             settings.openai_api_key.get_secret_value(),
             settings.openai_model,
             base_url=settings.openai_base_url,
-        ),
-        ExplanationStatus.PENDING,
-        None,
-    )
-
-
-async def explain_findings(
-    provider: ExplanationProvider | None,
-    unavailable: ExplanationStatus,
-    unavailable_reason: str | None,
-    scope: Scope,
-    latest_day: TimeRange,
-    findings: Sequence[Finding],
-    coverage: Sequence[SignalCoverage],
-    custom_rules: Sequence[CustomRule] = (),
-) -> ExplanationResult:
-    """Never raises: every provider problem becomes an explanation status."""
-    if provider is None:
-        return ExplanationResult(status=unavailable, reason=unavailable_reason)
-    if not findings:
-        return ExplanationResult(status=ExplanationStatus.SKIPPED_NO_FINDINGS)
-
-    payload, notes = build_input(scope, latest_day, findings, coverage, custom_rules=custom_rules)
-    try:
-        explanation = await asyncio.wait_for(provider.explain(payload), OVERALL_TIMEOUT_SECONDS)
-    except TimeoutError:
-        return ExplanationResult(
-            status=ExplanationStatus.FAILED, reason="timeout", validation_notes=notes
         )
-    except ExplanationError as exc:
-        log.warning("explanation failed: %s", exc.reason)
-        return ExplanationResult(
-            status=ExplanationStatus.FAILED, reason=exc.reason, validation_notes=notes
-        )
-    except Exception as exc:  # provider bugs must not break numerical reporting
-        log.exception("explanation provider error")
-        return ExplanationResult(
-            status=ExplanationStatus.FAILED,
-            reason=f"provider_error: {type(exc).__name__}",
-            validation_notes=notes,
-        )
+        return cls(provider)
 
-    result = validate(explanation, [d.finding_id for d in payload.findings])
-    return result.model_copy(update={"validation_notes": notes + result.validation_notes})
+    @property
+    def status(self) -> ExplanationStatus:
+        """The explanation status of a job before it runs."""
+        return ExplanationStatus.PENDING if self.provider is not None else self.unavailable
+
+    async def explain(
+        self,
+        scope: Scope,
+        latest_day: TimeRange,
+        findings: Sequence[Finding],
+        coverage: Sequence[SignalCoverage],
+        custom_rules: Sequence[CustomRule] = (),
+    ) -> ExplanationResult:
+        provider = self.provider
+        if provider is None:
+            return ExplanationResult(status=self.unavailable, reason=self.reason)
+        if not findings:
+            return ExplanationResult(status=ExplanationStatus.SKIPPED_NO_FINDINGS)
+
+        payload, notes = build_input(
+            scope, latest_day, findings, coverage, custom_rules=custom_rules
+        )
+        try:
+            explanation = await asyncio.wait_for(provider.explain(payload), OVERALL_TIMEOUT_SECONDS)
+        except TimeoutError:
+            return ExplanationResult(
+                status=ExplanationStatus.FAILED, reason="timeout", validation_notes=notes
+            )
+        except ExplanationError as exc:
+            log.warning("explanation failed: %s", exc.reason)
+            return ExplanationResult(
+                status=ExplanationStatus.FAILED, reason=exc.reason, validation_notes=notes
+            )
+        except Exception as exc:  # provider bugs must not break numerical reporting
+            log.exception("explanation provider error")
+            return ExplanationResult(
+                status=ExplanationStatus.FAILED,
+                reason=f"provider_error: {type(exc).__name__}",
+                validation_notes=notes,
+            )
+
+        result = validate(explanation, [d.finding_id for d in payload.findings])
+        return result.model_copy(update={"validation_notes": notes + result.validation_notes})

@@ -3,6 +3,7 @@ from datetime import UTC, datetime
 
 import pytest
 
+from app.ai.providers import Explainer
 from app.analysis.engine import RobustDetector
 from app.domain.correlation import RelatedState
 from app.domain.detector_config import DetectorConfig
@@ -24,7 +25,10 @@ class Nop:
 def full() -> AnalysisReport:
     """An incident report with related metrics, supporting evidence and episodes."""
     pipeline = AnalysisPipeline(
-        StaticSources(SyntheticMetricsSource("incident")), RobustDetector(), DetectorConfig(), None
+        StaticSources(SyntheticMetricsSource("incident")),
+        RobustDetector(),
+        DetectorConfig(),
+        Explainer(None),
     )
     request = pipeline.request_for(make_scope(), datetime(2026, 9, 30, 10, 5, tzinfo=UTC))
     report = asyncio.run(

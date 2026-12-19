@@ -9,7 +9,7 @@ import logging
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
-from app.ai.providers import explain_findings
+from app.ai.providers import Explainer
 from app.domain.common import SOURCE_FAMILIES, Scope
 from app.domain.detector_config import DetectorConfig
 from app.domain.explanation import ExplanationStatus
@@ -17,7 +17,6 @@ from app.domain.interfaces import (
     CancellationToken,
     CollectionResult,
     Detector,
-    ExplanationProvider,
     OpenedSource,
     ProgressReporter,
     SourceError,
@@ -59,17 +58,13 @@ class AnalysisPipeline:
         sources: SourceProvider,
         detector: Detector,
         config: DetectorConfig,
-        provider: ExplanationProvider | None,
-        unavailable: ExplanationStatus = ExplanationStatus.DISABLED,
-        unavailable_reason: str | None = None,
+        explainer: Explainer,
         max_report_bytes: int = MAX_REPORT_BYTES,
     ) -> None:
         self.sources = sources
         self.detector = detector
         self.config = config
-        self.provider = provider
-        self.unavailable = unavailable
-        self.unavailable_reason = unavailable_reason
+        self.explainer = explainer
         self.max_report_bytes = max_report_bytes
 
     def request_for(self, scope: Scope, end_time: datetime) -> AnalysisRequest:
@@ -123,10 +118,7 @@ class AnalysisPipeline:
         cancel.raise_if_cancelled()
 
         await stage(StageName.EXPLANATION, StageStatus.RUNNING)
-        explanation = await explain_findings(
-            self.provider,
-            self.unavailable,
-            self.unavailable_reason,
+        explanation = await self.explainer.explain(
             request.scope,
             windows.latest_day,
             result.findings,
