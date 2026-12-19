@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from app.ai.prompt import build_input
+from app.ai.providers import Explainer
 from app.analysis.engine import RobustDetector
 from app.domain.common import EntityKind, Severity, SignalFamily, Unit
 from app.domain.custom_rules import CustomRule, CustomRuleMode, ThresholdOp
@@ -309,7 +310,10 @@ async def test_empty_preview_says_so() -> None:
 
 async def run(scenario: str, rules: list[CustomRule]) -> AnalysisReport:
     pipeline = AnalysisPipeline(
-        StaticSources(SyntheticMetricsSource(scenario, rules)), RobustDetector(), CONFIG, None
+        StaticSources(SyntheticMetricsSource(scenario, rules)),
+        RobustDetector(),
+        CONFIG,
+        Explainer(None),
     )
     return await pipeline.run(
         "a-1", pipeline.request_for(SCOPE, T), Progress(), CancellationToken()

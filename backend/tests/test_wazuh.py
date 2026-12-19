@@ -12,7 +12,7 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import SecretStr, ValidationError
 
-from app.ai.providers import FakeExplanationProvider
+from app.ai.providers import Explainer, FakeExplanationProvider
 from app.analysis.engine import RobustDetector
 from app.domain.auth import NoAuth
 from app.domain.common import EntityKind, Scope, SignalFamily, SourceKind
@@ -581,7 +581,7 @@ async def test_no_alerts_at_all_is_unsupported_not_healthy() -> None:
 async def run(*sources: OpenedSource) -> AnalysisReport:
     config = DetectorConfig()
     pipeline = AnalysisPipeline(
-        StaticSources(*sources), RobustDetector(), config, FakeExplanationProvider()
+        StaticSources(*sources), RobustDetector(), config, Explainer(FakeExplanationProvider())
     )
     request = pipeline.request_for(make_scope(), END)
     return await pipeline.run(
