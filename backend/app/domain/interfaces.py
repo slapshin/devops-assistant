@@ -194,8 +194,14 @@ class ExplanationProvider(Protocol):
 class AnalysisService(Protocol):
     """Framework-independent analysis entry point shared by web, future CLI, and schedules (T007).
 
+    Owns the detector configuration: requests come from ``request_for``, and ``run`` raises
+    ValueError for a request stamped with another detector version or config hash.
     Returns a report whose state is completed or partial; raises Cancelled on cancellation.
     """
+
+    def request_for(self, scope: Scope, end_time: datetime) -> AnalysisRequest:
+        """The request for ``scope`` at the step-aligned ``end_time``."""
+        ...
 
     async def run(
         self,

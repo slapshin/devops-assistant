@@ -10,12 +10,13 @@ from app.domain.common import STEP_SECONDS, Scope, SourceKind
 from app.domain.metrics import CapabilityStatus
 from app.domain.projects import ConnectionTest, SentryConnection, synthetic_url
 from app.domain.report import AnalysisWindows
+from app.sources.base import SourceKindAdapter
 from app.sources.probe import guarded, summarise_families
 from app.sources.sentry.api import SentryApi
 from app.sources.sentry.catalog import Query
 from app.sources.sentry.client import SentryClient
 from app.sources.sentry.source import SentryMetricsSource
-from app.sources.sentry.synthetic import SyntheticSentryApi
+from app.sources.sentry.synthetic import SCENARIOS, SyntheticSentryApi
 
 
 @asynccontextmanager
@@ -83,3 +84,6 @@ async def _measure(source: SentryMetricsSource, scope: Scope, now: datetime) -> 
 
 async def probe_sentry(source: SentryMetricsSource, scope: Scope) -> ConnectionTest:
     return await guarded(SourceKind.SENTRY, lambda now: _measure(source, scope, now))
+
+
+SENTRY = SourceKindAdapter(SourceKind.SENTRY, "api_url", SCENARIOS, connect_sentry, probe_sentry)

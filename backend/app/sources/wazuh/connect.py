@@ -10,11 +10,12 @@ from app.domain.common import STEP_SECONDS, Scope, SourceKind
 from app.domain.metrics import CapabilityStatus
 from app.domain.projects import ConnectionTest, WazuhConnection, synthetic_url
 from app.domain.report import AnalysisWindows
+from app.sources.base import SourceKindAdapter
 from app.sources.probe import guarded, summarise_families
 from app.sources.wazuh.api import SECONDS_PER_DAY, GroupMembers, WazuhApi
 from app.sources.wazuh.client import WazuhClient
 from app.sources.wazuh.source import WazuhMetricsSource
-from app.sources.wazuh.synthetic import SyntheticWazuhApi
+from app.sources.wazuh.synthetic import SCENARIOS, SyntheticWazuhApi
 
 
 @asynccontextmanager
@@ -82,3 +83,6 @@ def _groups_text(members: GroupMembers) -> str:
 
 async def probe_wazuh(source: WazuhMetricsSource, scope: Scope) -> ConnectionTest:
     return await guarded(SourceKind.WAZUH, lambda now: _measure(source, scope, now))
+
+
+WAZUH = SourceKindAdapter(SourceKind.WAZUH, "api_url", SCENARIOS, connect_wazuh, probe_wazuh)

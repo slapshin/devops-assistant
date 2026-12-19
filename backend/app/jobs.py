@@ -7,7 +7,6 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 
 from app.domain.common import Scope, Severity
-from app.domain.detector_config import DetectorConfig
 from app.domain.explanation import ExplanationStatus
 from app.domain.findings import TrendBucketStatus
 from app.domain.ids import new_analysis_id
@@ -68,7 +67,6 @@ class JobRunner:
         self,
         repo: ReportRepository,
         service: AnalysisService,
-        config: DetectorConfig,
         explanation_status: ExplanationStatus,
         limits: RunnerLimits | None = None,
         notifier: JobNotifier | None = None,
@@ -76,7 +74,6 @@ class JobRunner:
         self.repo = repo
         self.notifier = notifier
         self.service = service
-        self.config = config
         self.explanation_status = explanation_status
         self.limits = limits or RunnerLimits()
         self._queue: asyncio.Queue[str] = asyncio.Queue()
@@ -108,12 +105,7 @@ class JobRunner:
         await self._queue.join()
 
     def request_for(self, scope: Scope, end_time: datetime) -> AnalysisRequest:
-        return AnalysisRequest(
-            scope=scope,
-            end_time=end_time,
-            detector_version=self.config.version,
-            config_hash=self.config.config_hash,
-        )
+        return self.service.request_for(scope, end_time)
 
     async def submit(
         self, request: AnalysisRequest, trigger: JobTrigger = JobTrigger.MANUAL

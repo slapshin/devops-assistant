@@ -130,7 +130,7 @@ Top-level fields replace the defaults. Each `signals` entry replaces that signal
 | Source requests | 30 s timeout (the source limit is also 30 s); 4 concurrent; 1 retry for transient errors; range queries in ≤ 7-day chunks; 64 MiB per response |
 | Series | 500 per query and 5,000 per job; the excess is disclosed as `series_truncated` |
 | AI | at most 20 findings and 40,000 characters of input, 2,000 output tokens, 60 s timeout |
-| Report | 20 MB uncompressed; beyond that, secondary evidence and then episode lists are trimmed and disclosed (`evidence_dropped`) |
+| Report | 20 MB of uncompressed UTF-8 JSON; beyond that, related-metric comparisons (`related_dropped`), then secondary evidence, then episode lists are trimmed and disclosed (`evidence_dropped`) |
 
 Typical measured figures on a real deployment (paas/production, 360 series): ≈ 40 s per analysis, a report of about 210 KB, about 60 KB stored compressed.
 

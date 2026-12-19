@@ -12,7 +12,7 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from app.ai.providers import FakeExplanationProvider
+from app.ai.providers import Explainer, FakeExplanationProvider
 from app.analysis.engine import RobustDetector
 from app.domain.common import Scope, SignalFamily
 from app.domain.detector_config import DetectorConfig
@@ -25,10 +25,10 @@ from app.domain.interfaces import (
 )
 from app.domain.jobs import StageProgress
 from app.domain.metrics import MetricCapability
-from app.domain.report import AnalysisReport, AnalysisRequest, AnalysisWindows, Exclusion
+from app.domain.report import AnalysisReport, AnalysisWindows, Exclusion
 from app.jobs import RunnerLimits
 from app.main import create_app
-from app.service import MAX_REPORT_BYTES, AnalysisPipeline
+from app.service import AnalysisPipeline
 from app.settings import load_settings
 from app.sources.prometheus.synthetic import SyntheticMetricsSource
 from tests.helpers import StaticSources, make_scope
@@ -381,15 +381,10 @@ async def test_pipeline_is_usable_without_the_web_framework() -> None:
         StaticSources(SyntheticMetricsSource("degraded")),
         RobustDetector(),
         config,
-        FakeExplanationProvider(),
+        Explainer(FakeExplanationProvider()),
     )
     end = datetime(2026, 9, 30, 10, 5, tzinfo=UTC)
-    request = AnalysisRequest(
-        scope=make_scope(),
-        end_time=end,
-        detector_version=config.version,
-        config_hash=config.config_hash,
-    )
+    request = pipeline.request_for(make_scope(), end)
 
     class Progress:
         def __init__(self) -> None:
@@ -413,51 +408,44 @@ async def test_pipeline_is_usable_without_the_web_framework() -> None:
     }
 
 
-def test_report_size_budget_disclosed() -> None:
-    config = DetectorConfig()
+async def test_pipeline_refuses_a_request_for_another_detector_config() -> None:
     pipeline = AnalysisPipeline(
-        StaticSources(SyntheticMetricsSource("incident")),
+        StaticSources(SyntheticMetricsSource("healthy")),
         RobustDetector(),
-        config,
-        None,
-        max_report_bytes=46_000,
+        DetectorConfig(),
+        Explainer(None),
     )
-    end = datetime(2026, 9, 30, 10, 5, tzinfo=UTC)
-    request = AnalysisRequest(
-        scope=make_scope(),
-        end_time=end,
-        detector_version=config.version,
-        config_hash=config.config_hash,
-    )
+    request = pipeline.request_for(make_scope(), datetime(2026, 9, 30, 10, 5, tzinfo=UTC))
+    stale = request.model_copy(update={"config_hash": "0" * 12})
 
     class Nop:
         async def update(self, progress: StageProgress) -> None:
             pass
 
-    report = asyncio.run(
-        pipeline.run("01999a2b-0000-7000-8000-00000000000b", request, Nop(), CancellationToken())
-    )
-
-    assert report.state.value == "partial"
-    assert any(e.code == "evidence_dropped" for e in report.exclusions)
-    assert all(len(f.evidence_ids) == 1 for f in report.findings)
+    with pytest.raises(ValueError, match="config"):
+        await pipeline.run(
+            "01999a2b-0000-7000-8000-00000000000d", stale, Nop(), CancellationToken()
+        )
 
 
-def run_pipeline(provider: Any = None, max_report_bytes: int = MAX_REPORT_BYTES) -> AnalysisReport:
+def test_runner_requests_carry_the_pipeline_detector(client: TestClient) -> None:
+    services = client.app.state.services  # type: ignore[attr-defined]
+
+    request = services.runner.request_for(make_scope(), datetime(2026, 9, 30, 10, 5, tzinfo=UTC))
+
+    assert request.detector_version == services.config.version
+    assert request.config_hash == services.config.config_hash
+
+
+def run_pipeline(provider: Any = None) -> AnalysisReport:
     config = DetectorConfig()
     pipeline = AnalysisPipeline(
         StaticSources(SyntheticMetricsSource("incident")),
         RobustDetector(),
         config,
-        provider,
-        max_report_bytes=max_report_bytes,
+        Explainer(provider),
     )
-    request = AnalysisRequest(
-        scope=make_scope(),
-        end_time=datetime(2026, 9, 30, 10, 5, tzinfo=UTC),
-        detector_version=config.version,
-        config_hash=config.config_hash,
-    )
+    request = pipeline.request_for(make_scope(), datetime(2026, 9, 30, 10, 5, tzinfo=UTC))
 
     class Nop:
         async def update(self, progress: StageProgress) -> None:
@@ -475,22 +463,6 @@ def test_related_metrics_do_not_depend_on_ai() -> None:
     assert failed.explanation.status.value == "failed"
     assert disabled.related_metrics is not None and disabled.related_metrics.comparisons
     assert failed.related_metrics == disabled.related_metrics
-
-
-def test_size_budget_drops_related_metrics_first() -> None:
-    full = run_pipeline()
-    assert full.related_metrics is not None
-    without_related = len(full.model_copy(update={"related_metrics": None}).model_dump_json())
-
-    report = run_pipeline(max_report_bytes=without_related + 64 * 1024)
-
-    related = report.related_metrics
-    assert related is not None and not related.comparisons and not related.charts
-    assert any(e.code == "related_dropped" for e in report.exclusions)
-    assert not any(e.code == "evidence_dropped" for e in report.exclusions)
-    assert report.findings == full.findings and report.evidence == full.evidence
-    dropped = [e for e in related.evaluations if e.state.value == "dropped_budget"]
-    assert dropped and all(e.retained == 0 and e.omitted > 0 for e in dropped)
 
 
 def test_related_metrics_reopen_from_sqlite_without_the_source(tmp_path: Path) -> None:

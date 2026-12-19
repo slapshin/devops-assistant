@@ -20,7 +20,7 @@ from pathlib import Path
 
 from pydantic import BaseModel
 
-from app.ai.providers import FakeExplanationProvider
+from app.ai.providers import Explainer, FakeExplanationProvider
 from app.analysis.engine import RobustDetector, trend_summary
 from app.analysis.rules import RULES
 from app.domain.auth import BearerAuth, CredentialAuth, TokenAuth
@@ -106,7 +106,6 @@ from app.domain.projects import (
 from app.domain.report import (
     TREND_DAYS,
     AnalysisReport,
-    AnalysisRequest,
     AnalysisWindows,
     Exclusion,
     ReportState,
@@ -1417,13 +1416,10 @@ def pipeline_report(opened: OpenedSource, scope: Scope, analysis_id: str) -> Ana
         async def open(self, scope: Scope) -> AsyncGenerator[list[OpenedSource]]:
             yield [opened]
 
-    pipeline = AnalysisPipeline(Sources(), RobustDetector(), config, FakeExplanationProvider())
-    request = AnalysisRequest(
-        scope=scope,
-        end_time=T,
-        detector_version=config.version,
-        config_hash=config.config_hash,
+    pipeline = AnalysisPipeline(
+        Sources(), RobustDetector(), config, Explainer(FakeExplanationProvider())
     )
+    request = pipeline.request_for(scope, T)
     report = asyncio.run(pipeline.run(analysis_id, request, _NoProgress(), CancellationToken()))
     explanation = report.explanation
     if explanation.explanation is not None:  # pin the provider's timestamp

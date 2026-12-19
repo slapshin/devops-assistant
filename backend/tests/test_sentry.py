@@ -11,7 +11,7 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import SecretStr, ValidationError
 
-from app.ai.providers import FakeExplanationProvider
+from app.ai.providers import Explainer, FakeExplanationProvider
 from app.analysis.engine import RobustDetector
 from app.domain.common import EntityKind, Scope, SignalFamily, SourceKind
 from app.domain.detector_config import DetectorConfig
@@ -19,7 +19,7 @@ from app.domain.interfaces import CancellationToken, OpenedSource, SourceError, 
 from app.domain.jobs import StageProgress
 from app.domain.metrics import CapabilityStatus
 from app.domain.projects import SentryConnection, SentrySourceInput, SentryTag
-from app.domain.report import AnalysisReport, AnalysisRequest, AnalysisWindows, ReportState
+from app.domain.report import AnalysisReport, AnalysisWindows, ReportState
 from app.main import create_app
 from app.service import AnalysisPipeline
 from app.settings import load_settings
@@ -731,14 +731,9 @@ async def test_refused_dataset_is_unsupported_with_reason() -> None:
 async def run(*sources: OpenedSource) -> AnalysisReport:
     config = DetectorConfig()
     pipeline = AnalysisPipeline(
-        StaticSources(*sources), RobustDetector(), config, FakeExplanationProvider()
+        StaticSources(*sources), RobustDetector(), config, Explainer(FakeExplanationProvider())
     )
-    request = AnalysisRequest(
-        scope=make_scope(),
-        end_time=END,
-        detector_version=config.version,
-        config_hash=config.config_hash,
-    )
+    request = pipeline.request_for(make_scope(), END)
 
     return await pipeline.run(
         "01999a2b-0000-7000-8000-0000000000e1", request, Progress(), CancellationToken()

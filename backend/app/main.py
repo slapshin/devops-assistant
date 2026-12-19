@@ -10,7 +10,7 @@ from fastapi import FastAPI
 from fastapi.middleware.gzip import GZipMiddleware
 
 from app import __version__
-from app.ai.providers import provider_from_settings
+from app.ai.providers import Explainer
 from app.analysis.engine import RobustDetector
 from app.api.credentials import router as credentials_router
 from app.api.notification_channels import router as notification_channels_router
@@ -76,20 +76,18 @@ def build_services(
     ``drivers`` replaces the notification channel drivers built from the settings."""
     config = load_detector_config(settings)
 
-    unavailable, reason = settings.explanation_status, None
-    if provider is None:
-        provider, unavailable, reason = provider_from_settings(settings)
+    explainer = Explainer.from_settings(settings) if provider is None else Explainer(provider)
 
     repo = SqliteReportRepository(settings.database_path)
     box = load_secret_box(settings)
     projects = SqliteProjectRepository(repo.engine, box)
     credentials = SqliteCredentialRepository(repo.engine, box)
     sources = SourceConnections(projects, override=source)
-    pipeline = AnalysisPipeline(sources, RobustDetector(), config, provider, unavailable, reason)
+    pipeline = AnalysisPipeline(sources, RobustDetector(), config, explainer)
     channels = SqliteChannelRepository(repo.engine, box)
     registry = ChannelDrivers(build_drivers(settings) if drivers is None else drivers)
     notifier = ReportNotifier(projects, repo, channels, registry, settings.app_public_url)
-    runner = JobRunner(repo, pipeline, config, settings.explanation_status, limits, notifier)
+    runner = JobRunner(repo, pipeline, explainer.status, limits, notifier)
     scheduler = ReportScheduler(projects, runner)
     return Services(
         settings,

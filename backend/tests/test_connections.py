@@ -2,6 +2,7 @@
 every API operation is bounded end to end."""
 
 import asyncio
+import dataclasses
 from collections.abc import AsyncGenerator, Callable, Iterator
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
@@ -12,6 +13,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
+from app.domain.common import SourceKind
 from app.domain.custom_rules import CustomRule
 from app.domain.projects import (
     ConnectionTestRequest,
@@ -23,7 +25,8 @@ from app.main import create_app
 from app.settings import load_settings
 from app.sources import connections as connections_module
 from app.sources.connections import SourceConnections
-from app.sources.prometheus.connect import connect_prometheus
+from app.sources.prometheus import connect as prometheus_connect
+from app.sources.prometheus.connect import PROMETHEUS, connect_prometheus
 from tests.helpers import create_credential, credential_ref, make_scope
 
 SECRET = "s3cr3t-value-for-tests"
@@ -192,6 +195,13 @@ async def test_draft_and_saved_probes_resolve_the_same_credential(
     assert None not in saved
 
 
+def test_every_source_kind_has_its_adapter() -> None:
+    adapters = connections_module.ADAPTERS
+
+    assert set(adapters) == set(SourceKind)
+    assert all(adapter.kind is kind for kind, adapter in adapters.items())
+
+
 # --- bounds (#12) -----------------------------------------------------------------------------
 
 BOUND = 0.05
@@ -209,7 +219,13 @@ async def hang(request: httpx.Request) -> httpx.Response:
 @pytest.fixture
 def short_bounds(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(connections_module, "PROBE_TIMEOUT_SECONDS", BOUND)
-    monkeypatch.setattr(connections_module, "PREVIEW_TIMEOUT_SECONDS", BOUND)
+    monkeypatch.setattr(prometheus_connect, "PREVIEW_TIMEOUT_SECONDS", BOUND)
+
+
+def use_prometheus_connect(monkeypatch: pytest.MonkeyPatch, connect: Any) -> None:
+    """Open Prometheus sources with ``connect`` instead of the real adapter's."""
+    adapter = dataclasses.replace(PROMETHEUS, connect=connect)
+    monkeypatch.setitem(connections_module.ADAPTERS, SourceKind.PROMETHEUS, adapter)
 
 
 def hanging_open(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -220,7 +236,7 @@ def hanging_open(monkeypatch: pytest.MonkeyPatch) -> None:
         await asyncio.Event().wait()
         yield None
 
-    monkeypatch.setattr(connections_module, "connect_prometheus", connect)
+    use_prometheus_connect(monkeypatch, connect)
 
 
 def preview_request(source: dict[str, Any]) -> CustomRulePreviewRequest:
@@ -275,7 +291,7 @@ async def test_hanging_close_times_out(client: TestClient, monkeypatch: pytest.M
             yield prometheus
             await asyncio.Event().wait()
 
-    monkeypatch.setattr(connections_module, "connect_prometheus", connect)
+    use_prometheus_connect(monkeypatch, connect)
     sources = connections(client, RecordingTransport(denied))
 
     [health] = await sources.health(project)

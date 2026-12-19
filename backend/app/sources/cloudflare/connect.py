@@ -10,10 +10,11 @@ from app.domain.common import STEP_SECONDS, Scope, SourceKind
 from app.domain.metrics import CapabilityStatus
 from app.domain.projects import CloudflareConnection, ConnectionTest, synthetic_url
 from app.domain.report import AnalysisWindows
+from app.sources.base import SourceKindAdapter
 from app.sources.cloudflare.api import SECONDS_PER_DAY, CloudflareApi
 from app.sources.cloudflare.client import CloudflareClient
 from app.sources.cloudflare.source import CloudflareMetricsSource
-from app.sources.cloudflare.synthetic import SyntheticCloudflareApi
+from app.sources.cloudflare.synthetic import SCENARIOS, SyntheticCloudflareApi
 from app.sources.probe import guarded, summarise_families
 
 
@@ -77,3 +78,8 @@ async def _measure(source: CloudflareMetricsSource, scope: Scope, now: datetime)
 
 async def probe_cloudflare(source: CloudflareMetricsSource, scope: Scope) -> ConnectionTest:
     return await guarded(SourceKind.CLOUDFLARE, lambda now: _measure(source, scope, now))
+
+
+CLOUDFLARE = SourceKindAdapter(
+    SourceKind.CLOUDFLARE, "api_url", SCENARIOS, connect_cloudflare, probe_cloudflare
+)

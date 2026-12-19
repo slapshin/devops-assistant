@@ -15,10 +15,10 @@ from app.domain.interfaces import ProjectActivity
 from app.domain.jobs import AnalysisJob, ErrorCode, JobError, JobState, StageProgress, StageStatus
 from app.domain.notifications import DeliveryOutcome
 from app.domain.report import AnalysisReport, AnalysisRequest
+from app.report_budget import MAX_REPORT_BYTES
 from app.storage.db import analysis_jobs, make_engine, migrate, projects, reports
 
 ACTIVE = (JobState.QUEUED.value, JobState.RUNNING.value)
-MAX_REPORT_BYTES = 20 * 1024 * 1024
 REPORT_COMPRESSION_LEVEL = 6
 CACHED_REPORTS = 4
 """Parsed snapshots kept in memory: a report view reads its summary, then finding by finding."""
